@@ -7,71 +7,171 @@
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
-.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-#hero3d{height:470px}
-.obj{background:linear-gradient(135deg,rgba(79,209,197,.12),rgba(122,162,255,.12));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
-.obj b{color:var(--accent)}
-.steps{counter-reset:s}
-.steps .card{position:relative;padding-left:62px}
-.steps .card:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--accent2);color:#0a1430;display:grid;place-items:center;font-weight:800}
+body.app>main.home{display:grid;grid-template-columns:minmax(200px,22%) 1fr minmax(300px,34%);grid-template-rows:1fr auto;gap:14px 18px}
+.aHost{grid-row:1;position:relative;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.aHost .floor{position:absolute;left:12%;right:12%;bottom:-4px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,70,120,.28),transparent)}
+.mid{display:flex;flex-direction:column;gap:12px;min-height:0;justify-content:center}
+.mid h1{margin:0;font-size:clamp(24px,2.6vw,42px)}
+.mid h1 span{background:linear-gradient(135deg,#0d9e98,#4c6ef5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub2{font-size:clamp(14px,1.1vw,17px);color:var(--muted);margin:0}
+.goal{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#e5f7f5,#e8edff);border:1px solid #cfe3ee;border-radius:18px;padding:12px 16px}
+.goal .gi{font-size:28px;line-height:1}
+.goal b{color:var(--accent-d)}
+.goal p{margin:0;font-size:clamp(14px,1.05vw,16.5px)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.right{display:flex;flex-direction:column;gap:10px;min-height:0}
+#hero3d{flex:1;min-height:0;height:auto;background:linear-gradient(180deg,#dcecfc,#86acd8)}
+.cap3d{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3}
+.cap3d .lbl{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:var(--shadow);transition:all .3s}
+.cap3d .el{background:linear-gradient(145deg,#fff,#d9e1ea);border-radius:12px;width:64px;height:70px;display:grid;place-items:center;box-shadow:var(--shadow);text-align:center;line-height:1.05}
+.cap3d .el small{font-size:10px;color:var(--muted);display:block}.cap3d .el b{font-size:24px}
+.timeline{display:flex;gap:6px;justify-content:space-between}
+.timeline span{flex:1;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 2px;font-size:12px;color:var(--muted);transition:all .3s;cursor:pointer}
+.timeline span b{display:block;font-size:15px;color:var(--text)}
+.timeline span.on{background:linear-gradient(135deg,#0d9e98,#14b8a6);color:#e8fffd;border-color:transparent;transform:translateY(-3px);box-shadow:0 8px 18px rgba(13,158,152,.3)}
+.timeline span.on b{color:#fff}
+.tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.tiles a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 6px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s;font-weight:700;font-size:13.5px;text-align:center;line-height:1.2}
+.tiles a .e{font-size:clamp(22px,2vw,30px);transition:transform .3s}
+.tiles a:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--shadow-l)}
+.tiles a:hover .e{transform:scale(1.15) rotate(-6deg)}
+.tiles a.hl2{border-color:var(--accent);box-shadow:0 0 0 4px rgba(13,158,152,.18)}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:900px){.home{display:flex;flex-direction:column}.aHost{height:60vh}#hero3d{height:340px}.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:820px){.tiles a{padding:6px 4px;font-size:12.5px;flex-direction:row;justify-content:center;gap:6px}.tiles a .e{font-size:20px}.goal{padding:8px 12px}.mid{gap:8px}.sub2{display:none}.mid h1{font-size:clamp(22px,2.2vw,32px)}.btn.lg{padding:11px 18px;font-size:16px}.bubble.bigb .sub{min-height:3em}}
 </style>
 </head>
 <body>
-<main class="wrap">
-  <section class="hero hero-grid">
+<main class="home">
+  <div class="aHost" id="aHost"><div class="floor"></div></div>
+  <div class="mid">
     <div>
       <span class="kicker">Химия · 9-сынып · ЖИ + сыни ойлау</span>
-      <h1>13 (III)-топ металдары. Алюминий және оның қосылыстары</h1>
-      <p class="lead">№9 зертханалық тәжірибе: <b>«Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі»</b> — 3D виртуал зертханада жоспарла, жүргіз, ЖИ қорытындысын тексер.</p>
-      <div class="obj"><b>Оқу мақсаты 9.2.1.7:</b> 1 (I), 2 (II), 13 (III)-топ металдарының жай және күрделі заттармен әрекеттесуіне байланысты тәжірибені жоспарлау және жүргізу.</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn" href="lab.html">🧪 3D зертханаға кіру</a>
-        <a class="btn blue" href="lesson.html">🎯 SMART сабақ мақсаты</a>
-        <a class="btn ghost" href="game.html">🎮 Ойын</a>
-      </div>
+      <h1>13 (III)-топ металдары.<br><span>Алюминий және оның қосылыстары</span></h1>
     </div>
-    <div id="hero3d" class="canvas3d"><div class="loader"><div><div class="spin"></div>3D жүктелуде…</div></div><span class="hint">Тышқанмен айналдыр · дөңгелекпен жақындат</span></div>
-  </section>
-
-  <section>
-    <h2>Платформа бөлімдері</h2>
-    <div class="grid g4">
-      <a class="card link" href="lesson.html"><div class="ic">🎯</div><h3>SMART сабақ</h3><p class="muted">Оқу мақсатынан құрастырылған SMART мақсаттар, сабақ барысы, теория.</p></a>
-      <a class="card link" href="table.html"><div class="ic">🧩</div><h3>Менделеев кестесі 3D</h3><p class="muted">118 элемент — әрқайсысын «қолға алып» нақты түрін көр.</p></a>
-      <a class="card link" href="aluminium.html"><div class="ic">⚙️</div><h3>Алюминий және қосылыстары</h3><p class="muted">Al₂O₃, Al(OH)₃, AlCl₃, Na[Al(OH)₄] — 3D молекулалар, амфотерлік.</p></a>
-      <a class="card link" href="map.html"><div class="ic">🗺️</div><h3>Қазақстан картасы</h3><p class="muted">Боксит кен орындары, Павлодар зауыттары, өндіріс тізбегі, өнімдер.</p></a>
-      <a class="card link" href="lab.html"><div class="ic">🧪</div><h3>3D виртуал зертхана</h3><p class="muted">VR-қол, камерамен қол қимылы, тышқан — үш басқару режимі.</p></a>
-      <a class="card link" href="ai.html"><div class="ic">🤖</div><h3>ЖИ + сыни ойлау</h3><p class="muted">Промпттар, «ЖИ қатесін тап», ЖИ жауабын тексеру, этика.</p></a>
-      <a class="card link" href="game.html"><div class="ic">🎮</div><h3>«Алюминий квесті»</h3><p class="muted">Тап · таңда · есепте · жаз · жауап бер — 5 деңгейлі ойын.</p></a>
-      <a class="card link" href="method.html"><div class="ic">📘</div><h3>Әдістемелік бөлім</h3><p class="muted">Алгоритм, промпттар, критерийлер мен дескрипторлар.</p></a>
+    <p class="sub2">№9 зертханалық тәжірибе: <b>«Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі»</b></p>
+    <div class="goal" id="goal"><div class="gi">🎯</div><p><b>Сабақ мақсаты:</b> сабақ соңында сен алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуін <b>өзің жоспарлап, тәжірибе жүзінде жүргізесің</b>, реакция теңдеулерін құрастырасың және ЖИ жауабын өз бақылауыңмен салыстырып, <b>сыни тұрғыдан бағалайсың</b>.</p></div>
+    <div id="bubbleHost"></div>
+    <div class="cta">
+      <a class="btn lg" href="lab.html">🧪 Зертханаға кіру</a>
+      <a class="btn blue lg" href="aluminium.html">⚙️ Алюминий әлемі</a>
+      <a class="btn ghost lg" href="game.html">🎮 Ойын</a>
     </div>
-  </section>
-
-  <section>
-    <h2>Оқушының жұмыс жолы</h2>
-    <div class="grid g3 steps">
-      <div class="card"><h3>Болжа</h3><p class="muted">Al қышқылмен де, сілтімен де әрекеттесе ме? Гипотеза жаз.</p></div>
-      <div class="card"><h3>Жоспарла</h3><p class="muted">Реактивтер, ыдыстар, қауіпсіздік ережесі, бақылау кестесі.</p></div>
-      <div class="card"><h3>Жүргіз</h3><p class="muted">3D зертханада қолмен / камерамен / тышқанмен тәжірибе жаса.</p></div>
-      <div class="card"><h3>ЖИ-ге сұрақ қой</h3><p class="muted">Дайын промпт бойынша ЖИ-ден түсіндірме ал.</p></div>
-      <div class="card"><h3>Тексер</h3><p class="muted">ЖИ жауабын өз бақылауыңмен салыстыр, қатесін тап, дәлелде.</p></div>
-      <div class="card"><h3>Қорытынды + рефлексия</h3><p class="muted">Теңдеулер, амфотерлік туралы тұжырым, өзін-өзі бағалау.</p></div>
+  </div>
+  <div class="right">
+    <div id="hero3d" class="canvas3d"><div class="loader"><div><div class="spin"></div>3D жүктелуде…</div></div>
+      <div class="cap3d"><div class="lbl" id="lbl3d">Алюминий: құйма, фольга, түйіршіктер</div><div class="el"><div><small>13</small><b>Al</b><small>26,98</small></div></div></div>
+      <span class="hint">Тышқанмен айналдыр · дөңгелекпен жақындат</span></div>
+    <div class="timeline" id="tl">
+      <span data-h="h1825"><b>1825</b>Эрстед</span><span data-h="h1855"><b>1855</b>Наполеон III</span><span data-h="h1886"><b>1886</b>Холл–Эру</span><span data-h="h1888"><b>1888</b>Байер</span><span data-h="kz"><b>1964</b>Павлодар</span><span data-h="kz"><b>2007</b>ҚЭЗ</span>
     </div>
-  </section>
+  </div>
+  <nav class="tiles" id="tiles">
+    <a href="lesson.html"><span class="e">🎯</span>Сабақ мақсаты</a>
+    <a href="table.html"><span class="e">🧩</span>Менделеев кестесі</a>
+    <a href="aluminium.html"><span class="e">⚙️</span>Алюминий әлемі</a>
+    <a href="map.html"><span class="e">🗺️</span>Қазақстан картасы</a>
+    <a href="lab.html"><span class="e">🧪</span>3D зертхана</a>
+    <a href="ai.html"><span class="e">🤖</span>ЖИ + сыни ойлау</a>
+    <a href="game.html"><span class="e">🎮</span>Ойын-квест</a>
+    <a href="method.html"><span class="e">📘</span>Әдістеме</a>
+    <a href="author.html"><span class="e">👩‍🏫</span>Автор</a>
+  </nav>
 </main>
 <script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mountChrome } from './js/common.js';
+import { mountGuide } from './js/guide.js';
 import { createStage, shadowFloor } from './js/scene.js';
-import { elementSample, atomModel, pedestal } from './js/models.js';
+import { elementSample, atomModel, MAT } from './js/models.js';
 import { ELEMENTS } from './js/data/elements.js';
 mountChrome();
-const el = ELEMENTS[12];
-const st = await createStage(document.getElementById('hero3d'), { env: 'studio', camPos: [0.9, 0.75, 1.25], target: [0, 0.2, 0], autoRotate: true, exposure: 0.85 });
-const s = elementSample(el); s.position.set(0.05, 0, 0.05); st.scene.add(s);
-st.scene.add(pedestal(0.55));
-const a = atomModel(el); a.scale.setScalar(0.55); a.position.set(-0.32, 0.62, -0.32); a.rotation.z = 0.5; st.scene.add(a);
-st.onFrame((dt, t) => { a.userData.tick(t, dt); a.rotation.x = 0.6 + Math.sin(t * 0.4) * 0.25; });
+
+// ---------- ЖИ-гид Алина (үлкен режим) ----------
+const firstVisit = !sessionStorage.getItem('alumlab.welcomed');
+const guide = await mountGuide({ page: 'index', host: document.getElementById('aHost'), bubbleHost: document.getElementById('bubbleHost'), auto: false });
+if (firstVisit) {
+  const ov = document.createElement('div'); ov.className = 'startOverlay';
+  ov.innerHTML = `<div class="box"><div style="font-size:46px">👋</div><h2>AlumLab 3D-ке қош келдің!</h2><p class="muted">ЖИ-гид <b>Алина</b> сені сабақпен таныстырады. Дыбысты қос 🔊</p><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn lg violet" id="go">▶ Бастау</button><button class="btn ghost" id="skip">Дыбыссыз</button></div></div>`;
+  document.body.append(ov);
+  ov.querySelector('#go').onclick = () => { ov.remove(); sessionStorage.setItem('alumlab.welcomed', 1); guide.play(); };
+  ov.querySelector('#skip').onclick = () => { ov.remove(); sessionStorage.setItem('alumlab.welcomed', 1); };
+} else if (localStorage.getItem('alumlab.guide') !== 'off') {
+  guide.show('Қайта келгеніңе қуаныштымын! Тыңдау үшін <b>▶</b> бас немесе төмендегі бөлімді таңда.');
+}
+
+// ---------- 3D: алюминий үлгісі, атом, тарихи нысандар ----------
+const st = await createStage(document.getElementById('hero3d'), { env: 'studio', camPos: [0.95, 0.72, 1.3], target: [0, 0.18, 0], autoRotate: true, exposure: 0.95, gradient: ['#e2f0ff', '#7fa6d6'] });
+const { scene } = st;
+// ақ тұғыр (фонмен араласпайтын күміс металға контраст)
+const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.07, 96), new THREE.MeshPhysicalMaterial({ color: 0x264a7a, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }));
+ped.position.y = -0.035; ped.receiveShadow = true; scene.add(ped);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.008, 12, 128), new THREE.MeshBasicMaterial({ color: 0x5ff0e6 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.001; scene.add(ring);
+shadowFloor(scene, 0.001, 2, 0.4);
+const rim = new THREE.DirectionalLight(0xbfe4ff, 1.4); rim.position.set(-2, 1.5, -2.5); scene.add(rim);
+
+const groups = {};
+const al = ELEMENTS[12];
+groups.sample = elementSample(al); groups.sample.position.set(0.05, 0, 0.05);
+const atom = atomModel(al); atom.scale.setScalar(0.5); atom.position.set(-0.36, 0.66, -0.34); atom.rotation.z = 0.5;
+groups.sample.add(atom);
+// қасықтар: алюминий мен алтын (Наполеон III)
+function spoon(mat) {
+  const g = new THREE.Group();
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.07, 48, 24, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), mat);
+  bowl.scale.set(0.75, 0.35, 1.1); bowl.position.set(0, 0.03, 0.2); g.add(bowl);
+  const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.035, 0.13), new THREE.Vector3(0, 0.05, 0.02), new THREE.Vector3(0, 0.04, -0.15), new THREE.Vector3(0, 0.03, -0.3)]);
+  const h = new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.011, 12), mat); h.scale.x = 1.6; g.add(h);
+  const end = new THREE.Mesh(new THREE.SphereGeometry(0.024, 24, 16), mat); end.scale.set(1.4, 0.5, 1.6); end.position.set(0, 0.03, -0.31); g.add(end);
+  return g;
+}
+groups.spoons = new THREE.Group();
+const sA = spoon(MAT.metal(0xdde3ea, 0.22, false)); sA.position.set(-0.13, 0, 0); sA.rotation.y = 0.3;
+const sG = spoon(new THREE.MeshPhysicalMaterial({ color: 0xffc94a, metalness: 1, roughness: 0.18 })); sG.position.set(0.16, 0, 0.02); sG.rotation.y = -0.25;
+groups.spoons.add(sA, sG); groups.spoons.userData.s = 1.45; groups.spoons.rotation.y = 0.7; groups.spoons.position.y = 0.02;
+// құймалар қатары (электролиз → арзан алюминий)
+groups.ingots = new THREE.Group(); groups.ingots.userData.s = 1.3;
+const ig = new RoundedBoxGeometry(0.36, 0.09, 0.14, 4, 0.02);
+for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(ig, MAT.aluminium()); const lay = Math.floor(i / 3); m.position.set(lay ? 0 : 0, 0.045 + lay * 0.09, (i % 3 - 1) * 0.16); m.rotation.y = lay ? Math.PI / 2 : 0; if (lay) m.position.set((i % 3 - 1) * 0.16, 0.135, 0); groups.ingots.add(m); }
+// глинозем ұнтағы (Байер)
+groups.powder = new THREE.Group();
+const pile = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.2, 64, 8), new THREE.MeshStandardMaterial({ color: 0xf7f7f4, roughness: 0.95 }));
+pile.position.y = 0.1; groups.powder.add(pile);
+const bx = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 1), new THREE.MeshStandardMaterial({ color: 0xb4532a, roughness: 0.9, flatShading: true })); bx.position.set(0.32, 0.08, 0.1); groups.powder.add(bx);
+const bx2 = bx.clone(); bx2.scale.setScalar(0.7); bx2.position.set(0.38, 0.06, -0.12); groups.powder.add(bx2);
+Object.values(groups).forEach((g) => { g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.visible = false; scene.add(g); });
+groups.sample.visible = true;
+let cur = 'sample';
+const LBL = { sample: 'Алюминий: құйма, фольга, түйіршіктер', spoons: 'Алюминий қасық vs алтын қасық', ingots: 'Алюминий құймалары', powder: 'Боксит (қызыл) → глинозем Al₂O₃ (ақ)' };
+function showObj(k) {
+  if (k === cur) return; const a = groups[cur], b = groups[k]; cur = k;
+  document.getElementById('lbl3d').textContent = LBL[k];
+  let t = 0; b.visible = true; b.scale.setScalar(0.01);
+  const sa = a.userData.s || 1, sb = b.userData.s || 1;
+  const f = (dt) => { t = Math.min(1, t + dt * 2.5); const e = 1 - Math.pow(1 - t, 3); b.scale.setScalar(Math.max(0.01, e * sb)); a.scale.setScalar(Math.max(0.01, (1 - e) * sa)); if (t >= 1) { a.visible = false; a.scale.setScalar(sa); anim = null; } };
+  anim = f;
+}
+let anim = null;
+st.onFrame((dt, t) => { atom.userData.tick && atom.userData.tick(t, dt); atom.rotation.x = 0.6 + Math.sin(t * 0.4) * 0.25; anim && anim(dt); ring.material.color.setHSL(0.48 + Math.sin(t) * 0.03, 0.85, 0.62); });
+
+// ---------- аудиогид ↔ 3D, уақыт сызығы ----------
+const tl = document.getElementById('tl');
+const mark = (id) => tl.querySelectorAll('span').forEach((s) => s.classList.toggle('on', s.dataset.h === id));
+const hl = (sel) => { document.querySelectorAll('.hl').forEach((x) => x.classList.remove('hl')); sel && document.querySelector(sel)?.classList.add('hl'); };
+guide.on('welcome', () => { mark(null); hl(null); showObj('sample'); });
+guide.on('topic', () => hl('.mid h1'));
+guide.on('goal', () => hl('#goal'));
+guide.on('what', () => { hl('#hero3d'); showObj('sample'); });
+guide.on('h1825', () => { hl(null); mark('h1825'); showObj('sample'); });
+guide.on('h1855', () => { mark('h1855'); showObj('spoons'); });
+guide.on('h1886', () => { mark('h1886'); showObj('ingots'); });
+guide.on('h1888', () => { mark('h1888'); showObj('powder'); });
+guide.on('kz', () => { mark('kz'); showObj('ingots'); });
+guide.on('amph', () => { mark(null); showObj('sample'); hl('.cta'); });
+guide.on('tour', () => { hl('#tiles'); });
+guide.onIdle(() => hl(null));
+tl.querySelectorAll('span').forEach((s) => (s.onclick = () => guide.play(s.dataset.h)));
 </script>
 </body>
 </html>

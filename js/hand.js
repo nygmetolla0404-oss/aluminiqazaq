@@ -26,7 +26,7 @@ export async function loadHand({ glove = true, sleeve: withSleeve = true } = {})
 
   // зертхана халатының жеңі + қолғап манжеті
   const w = root.getObjectByName('wrist');
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.033, 0.09, 32, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xf4f6f8, roughness: 0.85, sheen: 1, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide }));
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.033, 0.09, 32, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xa9b4c0, roughness: 0.95, sheen: 0.3, sheenColor: new THREE.Color(0xdfe6ee), side: THREE.DoubleSide }));
   sleeve.position.copy(w.position).add(new THREE.Vector3(0.0, 0.11, 0.0)); sleeve.castShadow = true; sleeve.visible = withSleeve;
   const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.005, 12, 40), mat); cuff.rotation.x = Math.PI / 2; cuff.position.copy(w.position).add(new THREE.Vector3(0, 0.03, 0));
   const cuffTube = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.031, 0.04, 32, 1, true), mat); cuffTube.position.copy(w.position).add(new THREE.Vector3(0, 0.045, 0));

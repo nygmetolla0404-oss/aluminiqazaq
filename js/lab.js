@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { createStage } from './scene.js';
 import { MAT, testTube, tubeRack, reagentBottle, liquidIn, spiritLamp, makeFlame, chunkGeometry, woodTable, woodMaterial } from './models.js';
 import { loadHand } from './hand.js';
+import { tileWall, labBench, upgradeGlass, labLights } from './labkit.js';
 import { toast } from './common.js';
 
 // ---------- реактивтер ----------
 export const REAGENTS = {
-  HCl: { label: 'HCl', sub: 'тұз қышқылы 10%', cap: 0xd93b3b, color: 0xeef6ff, name: 'тұз қышқылы (HCl)' },
-  NaOH: { label: 'NaOH', sub: 'натрий гидроксиді 10%', cap: 0x3b6fd9, color: 0xf2f7ff, name: 'натрий гидроксиді (NaOH)' },
+  HCl: { label: 'HCl', sub: 'тұз қышқылы 10%', cap: 0xd93b3b, color: 0xe2f1ff, name: 'тұз қышқылы (HCl)' },
+  NaOH: { label: 'NaOH', sub: 'натрий гидроксиді 10%', cap: 0x3b6fd9, color: 0xeaf0ff, name: 'натрий гидроксиді (NaOH)' },
   AlCl3: { label: 'AlCl₃', sub: 'алюминий хлориді', cap: 0x2fb39a, color: 0xf5f8f2, name: 'алюминий хлориді (AlCl₃)' },
   CuCl2: { label: 'CuCl₂', sub: 'мыс(II) хлориді', cap: 0x2a8bd0, color: 0x2fa3c8, name: 'мыс(II) хлориді (CuCl₂)' },
   HNO3: { label: 'HNO₃', sub: 'концентрлі (68%)', cap: 0xe0a030, color: 0xf3e9b5, name: 'концентрлі азот қышқылы (HNO₃)', brown: true },
@@ -16,14 +17,26 @@ export const REAGENTS = {
 };
 
 export async function createLab(container, ui) {
-  const st = await createStage(container, { env: 'room', camPos: [0, 0.4, 0.58], target: [0, 0.07, -0.02], fov: 42, bloom: true, exposure: 0.95, minDist: 0.18, maxDist: 1.6, bgBlur: 0.25, bgIntensity: 0.6 });
+  const st = await createStage(container, { env: 'room', camPos: [0, 0.4, 0.58], target: [0, 0.07, -0.02], fov: 42, bloom: true, exposure: 0.82, minDist: 0.18, maxDist: 1.6, gradient: ['#0b2530', '#123c4a'] });
   const { scene, camera, renderer, controls } = st;
   controls.maxPolarAngle = Math.PI * 0.47;
-  scene.add(woodTable(1.3, 0.75));
-  // артқы қабырға-тақта (зертхана атмосферасы)
-  const tile = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.5), new THREE.MeshPhysicalMaterial({ color: 0xe9ecef, roughness: 0.2, clearcoat: 0.6 }));
-  tile.position.set(0, 0.25, -0.375); tile.receiveShadow = true; scene.add(tile);
-  const tileLines = new THREE.GridHelper(1.3, 26, 0xb7bec7, 0xb7bec7); tileLines.rotation.x = Math.PI / 2; tileLines.scale.set(1, 1, 0.385); tileLines.position.set(0, 0.25, -0.3745); scene.add(tileLines);
+  // Кадрды панель пішініне бейімдеу: тар панельде камера сәл алыстайды (бүкіл үстел көрінеді)
+  const baseDir = new THREE.Vector3(0, 0.4, 0.58).sub(controls.target); const baseLen = baseDir.length(); baseDir.normalize();
+  let lastAsp = 0;
+  const fitCam = () => {
+    const a = camera.aspect; if (Math.abs(a - lastAsp) < 0.02) return; lastAsp = a;
+    const k = THREE.MathUtils.clamp(2.05 / a, 0.92, 1.9);
+    const cur = camera.position.clone().sub(controls.target); const userK = lastK ? cur.length() / (baseLen * lastK) : 1;
+    camera.position.copy(controls.target).addScaledVector(lastK ? cur.normalize() : baseDir, baseLen * k * userK); lastK = k; controls.update();
+  };
+  let lastK = 0;
+  st.onFrame(fitCam);
+  scene.environmentIntensity = 0.75;
+  scene.add(labBench(1.4, 0.78));
+  // артқы және бүйір қабырғалар — күңгірт көк-жасыл кафель (шыны ыдыстар анық көрінеді)
+  const wall = tileWall(1.6, 0.75); wall.position.set(0, 0.37, -0.39); scene.add(wall);
+  [-1, 1].forEach((sd) => { const w = tileWall(0.8, 0.75); w.rotation.y = -sd * Math.PI / 2; w.position.set(sd * 0.72, 0.37, 0); scene.add(w); });
+  labLights(scene, st.key);
 
   // ---------- нысандар ----------
   const items = []; // {id, kind, obj, home, gripH}
@@ -69,6 +82,7 @@ export async function createLab(container, ui) {
   splint.position.set(0.32, 0.004, 0.15); splint.rotation.y = 0.5; scene.add(splint);
   items.push({ id: 'splint', kind: 'splint', obj: splint, home: splint.position.clone(), homeRot: splint.rotation.clone(), gripH: 0, r: 0.07 });
   scene.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
+  upgradeGlass(scene);
 
   // ---------- қол / курсор ----------
   const grip = new THREE.Group(); scene.add(grip);
@@ -279,7 +293,7 @@ export async function createLab(container, ui) {
       T.fl.instanceMatrix.needsUpdate = true;
     }
     // ерітінді лайлануы (тұнба)
-    T.liquid.material.opacity = 0.5 + T.precip * 0.4;
+    T.liquid.material.opacity = 0.62 + T.precip * 0.33;
   }
 
   // ---------- кадр ----------
@@ -319,7 +333,7 @@ export async function createLab(container, ui) {
     tubes.forEach((T) => {
       if (T.al) T.obj.remove(T.al);
       Object.assign(T, { c: {}, al: null, alMass: 0, h2: 0, rate: 0, startAt: 0, precip: 0, precipT: 0, cu: 0, mode: null, logged: {} });
-      T.liquid.userData.setLevel(0); T.liquid.material.opacity = 0.5; T.liquid.userData.setColor(0xeef6ff);
+      T.liquid.userData.setLevel(0); T.liquid.material.opacity = 0.62; T.liquid.userData.setColor(0xeef6ff);
     });
   }
   // Демо: қол өзі орындайды

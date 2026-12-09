@@ -6,208 +6,408 @@
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
-.labgrid{display:grid;grid-template-columns:300px 1fr 330px;gap:14px;align-items:start}
-@media(max-width:1200px){.labgrid{grid-template-columns:1fr}}
-#lab{height:min(76vh,720px)}
+.labhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.labhead .ttl{flex:1;min-width:260px}
+.labhead .ttl b{display:block;font-size:clamp(16px,1.35vw,21px);line-height:1.2}
+.labhead .ttl span{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stepper button{padding:7px 13px 7px 7px}
+.stepper button i{width:30px;height:30px;font-size:16px}
+.view>.inner{flex:1;min-height:0;display:grid;gap:12px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ch .n{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--accent),#14b8a6);flex:none}
+.ch h3{margin:0;font-size:18px}
+.ch small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.card.col{display:flex;flex-direction:column;min-height:0}
+
+/* ---- 1. жоспар ---- */
+#v-plan .inner{grid-template-columns:1fr 1.25fr 1.15fr;grid-template-rows:1fr auto}
+.hyp{display:grid;gap:9px;flex:1;min-height:0;grid-auto-rows:1fr}
+.hyp button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font:700 clamp(14px,1.9vh,19px) var(--font);color:var(--text);cursor:pointer;transition:all .2s;min-height:0}
+.hyp button .em{font-size:clamp(26px,5.5vh,58px);flex:none;width:1.4em;text-align:center}
+.hyp button:hover{border-color:var(--accent2);transform:translateX(3px)}
+.hyp button.on{border-color:var(--accent2);background:var(--accent2-l);box-shadow:0 8px 20px rgba(76,110,245,.22)}
+.hyp button.on .em{animation:floaty 1.6s ease-in-out infinite}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:1;min-height:0;grid-auto-rows:1fr}
+.tile{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;transition:all .2s;min-height:0;overflow:hidden}
+.tile svg{flex:1 1 0;min-height:26px;max-height:max(62px,11vh);height:100%;width:auto}
+.tile .em{font-size:clamp(22px,5.5vh,76px);line-height:1.1}
+.tile span{font:700 clamp(12px,1.5vh,16px) var(--font);text-align:center;line-height:1.15}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tile.on{border-color:var(--accent);background:var(--accent-l)}
+.tile.on:after{content:'✓';position:absolute;top:5px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;animation:pop .35s both}
+.tray{margin-top:9px;min-height:54px;border:2px dashed var(--line2);border-radius:14px;display:flex;align-items:center;gap:6px;padding:5px 10px;background:repeating-linear-gradient(45deg,#f8fbfe,#f8fbfe 10px,#f1f6fc 10px,#f1f6fc 20px);overflow:hidden}
+.tray .lbl{font:800 12px var(--font);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+.tray .it{font-size:26px;animation:pop .4s both;display:grid;place-items:center}
+.tray .it svg{height:40px;width:auto}
+.safe{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1;min-height:0;grid-auto-rows:1fr}
+.sc{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:0;transition:all .2s}
+.sc .em{font-size:clamp(24px,6vh,64px);line-height:1.1}
+.sc p{font:700 clamp(12px,1.55vh,17px) var(--font);margin:2px 0 4px;line-height:1.2}
+.sc .yn{display:flex;gap:6px}
+.sc .yn button{width:clamp(38px,4.6vh,52px);height:clamp(30px,3.6vh,42px);border-radius:10px;border:2px solid var(--line);background:#fff;font-size:15px;cursor:pointer;font-weight:900}
+.sc .yn button.y.on{background:var(--good);border-color:var(--good);color:#fff}
+.sc .yn button.n.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.ok{border-color:var(--good)!important;background:var(--good-l)!important}
+.bad{border-color:var(--bad)!important;background:var(--bad-l)!important;animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.planbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px 14px;box-shadow:var(--shadow)}
+.stars{display:flex;gap:4px;font-size:30px;line-height:1}
+.stars i{font-style:normal;filter:grayscale(1) opacity(.35);transition:all .3s}
+.stars i.on{filter:none;animation:pop .5s both}
+.planbar .fb{flex:1;font-weight:600;color:var(--muted);font-size:14px}
+
+/* ---- 2. тәжірибе ---- */
+#v-practice .inner{grid-template-columns:300px 1fr}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.exp button{display:flex;align-items:center;gap:7px;text-align:left;background:var(--panel2);border:2px solid var(--line);color:var(--text);border-radius:12px;padding:6px 8px;cursor:pointer;font:700 12.5px var(--font);line-height:1.15;transition:all .15s}
+.exp button i{font-style:normal;font-size:19px}
+.exp button.on{border-color:var(--accent);background:var(--accent-l)}
+.steplist{counter-reset:s;padding:0;margin:4px 0;list-style:none}
+.steplist li{counter-increment:s;padding:4px 0 4px 30px;position:relative;font-size:13.5px;color:var(--muted);font-weight:600}
+.steplist li:before{content:counter(s);position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800}
+.steplist li.now{color:var(--text)} .steplist li.now:before{background:var(--accent2);color:#fff;border-color:transparent;animation:glow 1.4s infinite}
+.steplist li.done{color:var(--good)} .steplist li.done:before{background:var(--good);color:#fff;content:'✓';border-color:transparent}
+.journal{flex:1;min-height:0;overflow:auto}
+.entry{border-left:3px solid var(--line2);padding:5px 9px;margin:6px 0;font-size:13.5px;animation:fadeUp .4s both}
+.entry.imp{border-color:var(--accent);background:var(--accent-l);border-radius:0 10px 10px 0}
+.entry .eq{font-size:12.5px;white-space:pre-line;margin:5px 0 0;background:#fff}
+.entry .tb{font-size:11px;color:var(--muted);font-weight:700}
+#labWrap{position:relative;min-height:0;display:flex}
+#lab{height:auto;flex:1;background:#0b2530;border:0}
+#labWrap.full{position:fixed;inset:0;z-index:150;background:#000}
+#labWrap.full #lab{border-radius:0}
+body.labfull .view{animation:none!important;transform:none!important}
+body.labfull .alina{z-index:160}
 .hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;z-index:4;pointer-events:none;flex-wrap:wrap}
 .hud>*{pointer-events:auto}
-.hover{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:rgba(10,16,30,.85);border:1px solid var(--line);padding:5px 12px;border-radius:10px;font-size:13.5px;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s}
+.hud .tabs button{background:rgba(255,255,255,.92);backdrop-filter:blur(6px)}
+.hud .tabs button.on{background:var(--accent2)}
+.hover{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:var(--text);font-weight:700;padding:6px 14px;border-radius:12px;font-size:14px;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:var(--shadow)}
+.howto{position:absolute;left:12px;bottom:12px;max-width:min(560px,70%);background:rgba(255,255,255,.92);border-radius:12px;padding:7px 12px;font-size:13px;z-index:4;box-shadow:var(--shadow)}
 #cam{position:absolute;right:12px;bottom:12px;width:240px;border-radius:12px;overflow:hidden;border:2px solid var(--accent);z-index:4;display:none;background:#000}
 #cam video,#cam canvas{width:100%;display:block;transform:scaleX(-1)}
 #cam canvas{position:absolute;inset:0}
-#cam .st{position:absolute;left:6px;bottom:6px;font-size:11.5px;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px;transform:none}
-.exp{display:flex;flex-direction:column;gap:7px}
-.exp button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 12px;cursor:pointer;font:14px var(--font)}
-.exp button.on{border-color:var(--accent);background:rgba(79,209,197,.12)}
-.exp button small{display:block;color:var(--muted);font-size:12px}
-.steplist{counter-reset:s;padding:0;margin:8px 0;list-style:none}
-.steplist li{counter-increment:s;padding:6px 0 6px 32px;position:relative;font-size:14px;color:var(--muted)}
-.steplist li:before{content:counter(s);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:12px;font-weight:700}
-.steplist li.now{color:var(--text)} .steplist li.now:before{background:var(--accent2);color:#0a1430}
-.steplist li.done{color:var(--good)} .steplist li.done:before{background:var(--good);color:#06220f;content:'✓'}
-.journal{max-height:min(76vh,720px);overflow-y:auto}
-.entry{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;font-size:14px}
-.entry.imp{border-color:var(--accent);background:rgba(79,209,197,.06);border-radius:0 10px 10px 0}
-.entry .eq{font-size:13px;white-space:pre-line;margin:6px 0 0}
-.entry .tb{font-size:11.5px;color:var(--muted)}
-.plan label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:var(--text);font-size:14px;cursor:pointer}
-.plan input[type=checkbox],.plan input[type=radio]{width:auto;margin-top:3px}
-.score{font-size:28px;font-weight:900;color:var(--accent)}
-.qa details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:rgba(255,255,255,.03)}
-.qa summary{cursor:pointer;font-weight:600}
-#labWrap{position:relative}
-#labWrap.full{position:fixed;inset:0;z-index:90;background:#000}
-#labWrap.full #lab{height:100vh;border-radius:0}
-#labWrap.full #howto{display:none}
-kbd{background:rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;font-size:12px}
+#cam .st{position:absolute;left:6px;bottom:6px;font-size:11.5px;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:6px}
+
+/* ---- 3. талдау ---- */
+#v-analysis .inner{grid-template-columns:1.5fr 1fr}
+.molcard{display:flex;flex-direction:column;min-height:0;padding:12px 14px}
+#mol{flex:1;min-height:0;width:100%;display:block}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.caps div{font:600 13px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 9px;color:var(--muted);transition:all .3s}
+.caps div.on{background:var(--accent2-l);border-color:var(--accent2);color:var(--text);transform:scale(1.02)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);font-weight:600;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-2px;box-shadow:inset -2px -2px 3px rgba(0,0,0,.25)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0;grid-auto-rows:1fr}
+.flip{perspective:900px;cursor:pointer;min-height:0}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.8,.3,1.1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.flip .fa{background:linear-gradient(145deg,#fff,#f1f6fd);border:2px solid var(--line);font:700 13.5px var(--font)}
+.flip .fa .em{font-size:24px}
+.flip .fa small{color:var(--accent2);font-weight:800;font-size:11.5px;margin-top:4px}
+.flip .fb{background:linear-gradient(145deg,#e6faf6,#d9f4f2);border:2px solid var(--accent);transform:rotateY(180deg);font:600 13px var(--font)}
+
+/* ---- 4. қорытынды + ЖИ ---- */
+#v-conclusion .inner{grid-template-columns:1fr 1.1fr}
+.builder{font-size:clamp(14.5px,1.15vw,17px);line-height:2.15;font-weight:600}
+.builder select{width:auto;display:inline-block;padding:3px 8px;border-radius:10px;border:2px solid var(--accent2);background:var(--accent2-l);font-weight:700;font-size:inherit;color:var(--text);cursor:pointer}
+.builder select.ok{border-color:var(--good);background:var(--good-l)}
+.builder select.bad{border-color:var(--bad);background:var(--bad-l)}
+.chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:fadeUp .4s both}
+.msg .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:linear-gradient(135deg,#8a5cf6,#4c6ef5)}
+.msg.me .av{background:linear-gradient(135deg,var(--accent),#14b8a6)}
+.msg .bb{background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:14.5px}
+.msg.me .bb{background:var(--accent-l);border-color:#b5e6e2}
+.sen{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .2s;border-bottom:2px dotted var(--line2)}
+.sen:hover{background:#fff3c4;border-bottom-color:var(--warn)}
+.sen.wrong{background:var(--bad-l);border-bottom-color:var(--bad);text-decoration:line-through;text-decoration-color:var(--bad)}
+.sen.right{background:var(--good-l)}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin:0 2px;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.found{display:flex;gap:6px;align-items:center;font-weight:800;font-size:18px}
+
+/* ---- 5. рефлексия ---- */
+#v-reflect .inner{grid-template-columns:1fr 1.15fr .9fr}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:1;min-height:0;grid-auto-rows:1fr}
+.bdg{border-radius:16px;background:var(--panel2);border:2px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font:700 clamp(12px,1.5vh,15px) var(--font);color:var(--muted);min-height:0}
+.bdg .em{font-size:clamp(24px,6vh,60px);filter:grayscale(1) opacity(.35)}
+.bdg.on{border:2px solid #f5c542;background:linear-gradient(145deg,#fff8dc,#ffeeb0);color:#7a5600}
+.bdg.on .em{filter:none;animation:pop .6s both}
+.se{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;justify-content:space-around}
+.se .r{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font:600 13.5px var(--font)}
+.se .r span{flex:1}
+.se .st{display:flex;gap:2px}
+.se .st button{border:0;background:none;font-size:22px;cursor:pointer;filter:grayscale(1) opacity(.35);transition:transform .15s;padding:0 1px}
+.se .st button.on{filter:none}
+.se .st button:hover{transform:scale(1.25)}
+.ring{width:min(150px,18vh);height:min(150px,18vh);border-radius:50%;display:grid;place-items:center;margin:4px auto;background:conic-gradient(var(--accent) calc(var(--p)*1%),#e6eef7 0)}
+.ring div{width:76%;height:76%;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:min(30px,3.6vh);color:var(--accent-d)}
+.mood{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.mood button{font-size:28px;border:2px solid transparent;background:var(--panel2);border-radius:14px;cursor:pointer;padding:2px 8px;transition:transform .2s}
+.mood button.on{border-color:var(--accent);transform:scale(1.15)}
+ @media(max-height:720px){.card{padding:10px 12px}.ch{margin-bottom:6px}.ch .n{width:28px;height:28px}.ch h3{font-size:16px}.sc{padding:4px 6px}.sc .em{font-size:22px}.sc p{font-size:11.5px;margin:1px 0 2px}.sc .yn button{width:34px;height:24px;font-size:13px}.safe,.tiles,.hyp{gap:6px}.tray{min-height:42px;margin-top:6px}.planbar{padding:6px 12px}.planbar .btn.lg{padding:10px 18px;font-size:16px}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:500}
+@media(max-width:1100px){#v-plan .inner,#v-reflect .inner{grid-template-columns:1fr 1fr}#v-practice .inner,#v-analysis .inner,#v-conclusion .inner{grid-template-columns:1fr}#labWrap{min-height:60vh}}
 </style>
 </head>
 <body>
-<main class="wrap" style="max-width:1560px">
-<section class="hero" style="padding-bottom:10px">
-  <span class="kicker">№9 зертханалық тәжірибе · оқу мақсаты 9.2.1.7</span>
-  <h1>Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі</h1>
-  <p class="lead">Алдымен тәжірибені <b>жоспарла</b>, содан кейін 3D зертханада <b>жүргіз</b>: VR-қолмен, камера арқылы өз қолыңмен немесе тышқанмен. Бақылауларың мен теңдеулер журналға автоматты жазылады.</p>
-</section>
-
-<section class="card plan" id="planCard">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">1-қадам. Тәжірибені жоспарла</h2><button class="btn ghost sm" id="skipPlan">Жоспарды жасыру ↓</button></div>
-  <div class="grid g3" style="margin-top:12px" id="planBody">
-    <div>
-      <h3>Гипотеза</h3>
-      <label><input type="radio" name="hyp" value="a">Al тек қышқылмен әрекеттеседі, сілтімен әрекеттеспейді.</label>
-      <label><input type="radio" name="hyp" value="b">Al қышқылмен де, сілтімен де әрекеттесіп, сутек бөледі (амфотерлі).</label>
-      <label><input type="radio" name="hyp" value="c">Al ешқандай ерітіндімен әрекеттеспейді, себебі оксид қабықшасы бар.</label>
-      <label><input type="radio" name="hyp" value="d">Al сілтімен әрекеттесіп, оттек бөледі.</label>
-      <p class="muted" style="font-size:13px">Гипотеза дұрыс болмауы мүмкін — тәжірибе оны тексереді!</p>
-    </div>
-    <div>
-      <h3>Реактивтер мен құрал-жабдық</h3>
-      <div id="eqList"></div>
-    </div>
-    <div>
-      <h3>Қауіпсіздік ережелері</h3>
-      <div id="safeList"></div>
-      <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn" id="checkPlan">Жоспарды тексеру</button><span class="score" id="planScore"></span></div>
-      <div id="planFb" class="muted" style="font-size:13.5px"></div>
-    </div>
+<main class="screen">
+  <div class="labhead">
+    <div class="ttl"><span>№9 зертханалық тәжірибе</span><b>Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі</b></div>
+    <nav class="stepper" id="stepper">
+      <button data-v="plan"><i>🧭</i>1. Жоспарла</button>
+      <button data-v="practice"><i>🧪</i>2. Тәжірибе</button>
+      <button data-v="analysis"><i>🔬</i>3. Талда</button>
+      <button data-v="conclusion"><i>🤖</i>4. Қорытынды + ЖИ</button>
+      <button data-v="reflect"><i>⭐</i>5. Рефлексия</button>
+    </nav>
   </div>
-</section>
 
-<section>
-  <h2>2-қадам. Тәжірибені жүргіз</h2>
-  <div class="labgrid">
-    <div class="card">
-      <h3>Тәжірибе таңда</h3>
-      <div class="exp" id="exps"></div>
-      <ol class="steplist" id="steps"></ol>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn blue sm" id="demoBtn">▶ Демо (қол өзі жасайды)</button><button class="btn ghost sm" id="resetBtn">↺ Пробиркаларды тазалау</button></div>
+  <!-- 1. ЖОСПАР -->
+  <section class="view" data-v="plan" id="v-plan"><div class="inner">
+    <div class="card col">
+      <div class="ch"><span class="n">?</span><div><h3>Болжам жаса</h3><small>Біреуін таңда</small></div></div>
+      <div class="hyp" id="hyp"></div>
+    </div>
+    <div class="card col">
+      <div class="ch"><span class="n">🧺</span><div><h3>Зертхана науасын жина</h3><small>Керектісін бас — артығын алма!</small></div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="tray" id="tray"><span class="lbl">Науа:</span></div>
+    </div>
+    <div class="card col">
+      <div class="ch"><span class="n">🛡️</span><div><h3>Қауіпсіздік</h3><small>Дұрыс па ✓, қате ме ✗?</small></div></div>
+      <div class="safe" id="safe"></div>
+    </div>
+    <div class="planbar">
+      <button class="btn lg" id="checkPlan">✔ Жоспарды тексеру</button>
+      <div class="stars" id="stars"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+      <div class="fb" id="planFb">Болжамды таңда, науаны жина, қауіпсіздік ережелерін белгіле.</div>
+      <button class="btn blue" data-go="practice">Тәжірибеге өту →</button>
+    </div>
+  </div></section>
+
+  <!-- 2. ТӘЖІРИБЕ -->
+  <section class="view" data-v="practice" id="v-practice"><div class="inner">
+    <div class="side">
+      <div class="card" style="padding:12px">
+        <div class="exp" id="exps"></div>
+        <ol class="steplist" id="steps"></ol>
+        <div style="display:flex;gap:6px"><button class="btn blue sm" id="demoBtn" style="flex:1">▶ Демо: қол өзі жасайды</button><button class="btn ghost sm" id="resetBtn" title="Пробиркаларды тазалау">↺</button></div>
+      </div>
+      <div class="card journal" style="padding:12px">
+        <div class="ch" style="margin-bottom:4px"><span class="n" style="width:28px;height:28px">📓</span><h3 style="font-size:16px">Бақылау журналы</h3></div>
+        <div id="journal"><p class="muted" style="font-size:13.5px">Әзірге жазба жоқ. Реактивті пробиркаға құйып көр!</p></div>
+      </div>
     </div>
     <div id="labWrap">
-      <div id="lab" class="canvas3d"><div class="loader"><div><div class="spin"></div>Зертхана жүктелуде…</div></div></div>
+      <div id="lab" class="canvas3d"><div class="loader" style="background:#0b2530;color:#cfe"><div><div class="spin"></div>Зертхана жүктелуде…</div></div></div>
       <div class="hud">
-        <div class="tabs" id="modes" style="margin:0"><button data-m="hand">🧤 VR-қол</button><button data-m="camera">📷 Камера (өз қолың)</button><button data-m="mouse" class="on">🖱️ Тышқан</button></div>
-        <div class="tabs" style="margin:0"><button id="snd">🔊 Дыбыс</button><button id="fullBtn">⛶ Толық экран</button></div>
+        <div class="tabs" id="modes"><button data-m="hand">🧤 VR-қол</button><button data-m="camera">📷 Камера (өз қолың)</button><button data-m="mouse" class="on">🖱️ Тышқан</button></div>
+        <div class="tabs"><button id="snd">🔊 Дыбыс</button><button id="fullBtn">⛶ Толық экран</button></div>
       </div>
       <div class="hover" id="hover"></div>
+      <div class="howto" id="howto"></div>
       <div id="cam"><video id="vid" playsinline muted></video><canvas id="camc"></canvas><span class="st" id="camSt">Камера қосылуда…</span></div>
-      <p class="muted" id="howto" style="font-size:13.5px;margin:8px 2px"></p>
     </div>
-    <div class="card journal">
-      <h3>📓 Бақылау журналы</h3>
-      <div id="journal"><p class="muted">Әзірге жазба жоқ. Реактивті пробиркаға құйып көр.</p></div>
-    </div>
-  </div>
-</section>
+  </div></section>
 
-<section class="grid g2">
-  <div class="card qa">
-    <h2>3-қадам. Талдау сұрақтары (сыни ойлау)</h2>
-    <details><summary>1. Неліктен Al тұз қышқылымен бірден емес, біраз уақыттан кейін әрекеттесе бастады?</summary><p>Алюминий бетінде тығыз Al₂O₃ оксид қабықшасы бар. Алдымен қышқыл осы қабықшаны ерітеді (Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O), содан кейін ғана металл қышқылмен әрекеттеседі.</p></details>
-    <details><summary>2. Бөлінген газдың сутек екенін қалай дәлелдедің?</summary><p>Жанып тұрған шақпақты пробирка аузына әкелгенде «шыққыл» дыбыс естілді: 2H₂ + O₂ → 2H₂O. Оттек болса, шақпақ жарқырап жанар еді.</p></details>
-    <details><summary>3. Al(OH)₃ тұнбасы NaOH-тың артық мөлшерінде де, HCl-да да еріді. Бұл нені дәлелдейді?</summary><p>Al(OH)₃ — амфотерлі гидроксид: қышқылмен негіз ретінде, сілтімен қышқыл ретінде әрекеттеседі.</p></details>
-    <details><summary>4. Неге концентрлі HNO₃ алюминий цистерналарда тасымалданады?</summary><p>Концентрлі HNO₃ алюминийді пассивтейді — бетінде тығыз оксид қабықшасы түзіліп, ары қарай әрекеттесу тоқтайды.</p></details>
-    <details><summary>5. Неліктен алюминий кастрюльде сілтілі ерітінді немесе қышқыл тағамды ұзақ сақтауға болмайды?</summary><p>Оксид қабықшасы мен металдың өзі қышқылда да, сілтіде де ериді — ыдыс бүлінеді, тағамға Al³⁺ иондары өтеді.</p></details>
-    <details><summary>6. Na, Mg, Al-ды NaOH ерітіндісіне салса, қайсысы әрекеттеседі? Неге?</summary><p>Тек Al әрекеттеседі (амфотерлі). Na сілті ерітіндісіндегі сумен әрекеттеседі (NaOH-пен емес), Mg сілтімен әрекеттеспейді.</p></details>
-  </div>
-  <div class="card">
-    <h2>4-қадам. Қорытынды және ЖИ-мен тексеру</h2>
-    <label>Менің қорытындым (гипотеза расталды ма? дәлелдеріммен):</label>
-    <textarea id="concl" placeholder="Мысалы: Гипотеза ... расталды, себебі 1-пробиркада ..., 2-пробиркада ... Демек, алюминий ..."></textarea>
-    <div class="note info"><b>🤖 ЖИ-мен тексеру:</b> Қорытындыңды ЖИ-ге жібер де: <i>«Менің зертханалық қорытындымдағы ғылыми қателерді тап, бірақ дұрыс жауапты айтпа — тек сұрақ қой»</i> деп сұра. Содан кейін ЖИ-дің өз жауабында да қате болуы мүмкін екенін есте сақта — <a href="ai.html">«ЖИ қатесін тап»</a> бөліміне өт.</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copyRep">📋 Есепті көшіру</button><button class="btn ghost" id="dlRep">⬇️ Есепті жүктеп алу (.txt)</button><a class="btn blue" href="ai.html">ЖИ бөліміне →</a></div>
-    <h3 style="margin-top:18px">Өзін-өзі бағалау</h3>
-    <div id="selfEval"></div>
-  </div>
-</section>
+  <!-- 3. ТАЛДАУ -->
+  <section class="view" data-v="analysis" id="v-analysis"><div class="inner">
+    <div class="card molcard">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <div class="ch" style="margin:0"><span class="n">⚛️</span><div><h3>Бөлшектер деңгейінде</h3><small>Реакцияның ішінде не болады?</small></div></div>
+        <div class="tabs" id="scen" style="margin-left:auto">
+          <button data-s="hcl" class="on">Al + HCl</button><button data-s="naoh">Al + NaOH</button><button data-s="amph">Al(OH)₃ амфотерлігі</button><button data-s="pass">Пассивтелу</button>
+        </div>
+      </div>
+      <canvas id="mol"></canvas>
+      <div class="caps" id="caps"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card col">
+      <div class="ch"><span class="n">💭</span><div><h3>Ойлан да, аудар</h3><small>Алдымен өзің жауап бер, сосын карточканы бас</small></div></div>
+      <div class="qgrid" id="qgrid"></div>
+    </div>
+  </div></section>
+
+  <!-- 4. ҚОРЫТЫНДЫ + ЖИ -->
+  <section class="view" data-v="conclusion" id="v-conclusion"><div class="inner">
+    <div class="card col">
+      <div class="ch"><span class="n">✍️</span><div><h3>Менің қорытындым</h3><small>Бос орындарды таңдап толтыр</small></div></div>
+      <div class="builder" id="builder"></div>
+      <textarea id="concl" style="flex:1;min-height:60px;margin-top:8px" placeholder="Өз сөзіңмен толықтыр: қай пробиркада не байқадың? Қандай дәлел бар?"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="checkConcl">✔ Тексеру</button><button class="btn ghost" id="copyRep">📋 Есепті көшіру (ЖИ-ге қою үшін)</button><span id="conclFb" style="align-self:center;font-weight:700"></span></div>
+    </div>
+    <div class="card col">
+      <div class="ch"><span class="n" style="background:linear-gradient(135deg,#8a5cf6,#4c6ef5)">🤖</span><div><h3>ЖИ қорытындысын тексер</h3><small>ЖИ жауабында <b style="color:var(--bad)">бір қате</b> бар — сол сөйлемді бас!</small></div>
+        <div class="found" style="margin-left:auto"><span>🔎</span><span id="foundN">0/3</span></div></div>
+      <div class="chat" id="chat"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><input id="why" placeholder="Неге қате? Дәлеліңді жаз (тәжірибеден)…" style="flex:1"><button class="btn violet" id="nextAi">Келесі ЖИ жауабы →</button></div>
+    </div>
+  </div></section>
+
+  <!-- 5. РЕФЛЕКСИЯ -->
+  <section class="view" data-v="reflect" id="v-reflect"><div class="inner">
+    <div class="card col">
+      <div class="ch"><span class="n">🏅</span><div><h3>Марапаттарым</h3><small>Жұмыс барысында өздігінен ашылады</small></div></div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card col">
+      <div class="ch"><span class="n">⭐</span><div><h3>Өзімді бағалаймын</h3><small>Әр жолға 1–3 жұлдыз қой</small></div></div>
+      <div class="se" id="se"></div>
+    </div>
+    <div class="card col" style="text-align:center">
+      <div class="ch"><span class="n">📊</span><div style="text-align:left"><h3>Нәтижем</h3><small>Марапат + өзін-өзі бағалау</small></div></div>
+      <div class="ring" id="ring" style="--p:0"><div id="ringN">0%</div></div>
+      <div style="font-weight:800;margin-top:4px">Сабақ ұнады ма?</div>
+      <div class="mood" id="mood"><button>😀</button><button>🙂</button><button>😐</button><button>🤔</button></div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:auto">
+        <button class="btn" id="dlRep">⬇️ Есепті жүктеп алу</button>
+        <button class="btn ghost" id="copyRep2">📋 Есепті көшіру</button>
+        <a class="btn violet" href="ai.html">🤖 ЖИ бөліміне өту</a>
+      </div>
+    </div>
+  </div></section>
 </main>
 
 <script type="module">
-import { mountChrome, toast } from './js/common.js';
-import { createLab, REAGENTS, sfx } from './js/lab.js';
+import { mountChrome, toast, views } from './js/common.js';
+import { mountGuide } from './js/guide.js';
+import { createMolAnim } from './js/molanim.js';
 mountChrome();
-if (/full=1/.test(location.search)) document.getElementById('labWrap').classList.add('full');
+const $ = (s) => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const P = JSON.parse(localStorage.getItem('alumlab.lab') || '{}');
+const save = () => { localStorage.setItem('alumlab.lab', JSON.stringify(P)); renderBadges(); };
 
-// ---------- жоспар ----------
-const EQ = [['HCl ерітіндісі', 1], ['NaOH ерітіндісі', 1], ['Алюминий түйіршіктері', 1], ['Пробиркалар мен штатив', 1], ['Шақпақ (лучина) + спирт шамы', 1], ['AlCl₃ ерітіндісі (Al(OH)₃ алу үшін)', 1], ['Фенолфталеин', 0], ['Магнит', 0], ['Таразы', 0]];
-const SAFE = [['Қорғаныш көзілдірік пен қолғап киемін', 1], ['Қышқыл мен сілтіні аз мөлшерде (1–2 мл) аламын', 1], ['Газды иіскеп тексеремін', 0], ['Пробирканың аузын өзіме және көршіме бағыттамаймын', 1], ['Сутекті тексергенде жалынды пробирка аузына абайлап әкелемін', 1], ['Тамған сілтіні қолмен сүртемін', 0]];
-const mk = (arr, id) => (document.getElementById(id).innerHTML = arr.map(([t], i) => `<label><input type="checkbox" data-i="${i}">${t}</label>`).join(''));
-mk(EQ, 'eqList'); mk(SAFE, 'safeList');
-document.getElementById('checkPlan').onclick = () => {
-  let s = 0, total = 0, fb = [];
-  const hyp = document.querySelector('[name=hyp]:checked');
-  total += 2; if (hyp?.value === 'b') s += 2; else fb.push('Гипотеза: тәжірибеден кейін қайта қарап шық — Al амфотерлі ме?');
-  [[EQ, 'eqList'], [SAFE, 'safeList']].forEach(([arr, id]) => document.querySelectorAll(`#${id} input`).forEach((c) => { const ok = arr[c.dataset.i][1]; total++; if (c.checked === !!ok) s++; else fb.push(c.checked ? `Артық/қауіпті: «${arr[c.dataset.i][0]}»` : `Ұмытылды: «${arr[c.dataset.i][0]}»`); c.parentElement.style.color = c.checked === !!ok ? 'var(--good)' : 'var(--bad)'; }));
-  document.getElementById('planScore').textContent = `${s}/${total}`;
-  document.getElementById('planFb').innerHTML = fb.length ? fb.map((x) => '• ' + x).join('<br>') : '✅ Жоспар толық әрі қауіпсіз!';
-  window.__plan = { s, total };
+// ---------- SVG суреттер ----------
+const bottle = (cap, label, liq = '#e6f2ff', glass = '#eef6ff') => `<svg viewBox="0 0 60 80"><rect x="21" y="2" width="18" height="11" rx="3" fill="${cap}"/><path d="M23 13h14v8l9 9v42a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V30l9-9z" fill="${glass}" stroke="#9fb3c8" stroke-width="2"/><path d="M15.5 46h29v26a4.5 4.5 0 0 1-4.5 4.5H20a4.5 4.5 0 0 1-4.5-4.5z" fill="${liq}" opacity=".9"/><rect x="17" y="36" width="26" height="20" rx="2" fill="#fff" stroke="${cap}" stroke-width="2"/><text x="30" y="50" font-size="10" font-weight="800" text-anchor="middle" font-family="Arial" fill="#13233d">${label}</text></svg>`;
+const SVG = {
+  HCl: bottle('#d93b3b', 'HCl'), NaOH: bottle('#3b6fd9', 'NaOH'), AlCl3: bottle('#2fb39a', 'AlCl₃'), phen: bottle('#d64fb0', 'ф-фт', '#ffd6f2'),
+  Al: `<svg viewBox="0 0 80 60"><ellipse cx="40" cy="44" rx="36" ry="12" fill="#e8f1fb" stroke="#9fb3c8" stroke-width="2"/>${[[24, 38], [38, 42], [52, 37], [32, 33], [47, 30]].map(([x, y]) => `<path d="M${x - 7} ${y}l4-6 7-1 5 5-2 6-8 2z" fill="#c6ccd3" stroke="#8b97a5"/>`).join('')}<text x="40" y="16" font-size="13" font-weight="900" text-anchor="middle" font-family="Arial" fill="#5d6e86">Al</text></svg>`,
+  tubes: `<svg viewBox="0 0 80 70"><rect x="6" y="22" width="68" height="7" rx="2" fill="#b98a5a"/><rect x="6" y="60" width="68" height="7" rx="2" fill="#a37549"/>${[16, 32, 48, 64].map((x) => `<rect x="${x - 5}" y="4" width="10" height="56" rx="5" fill="#eef6ff" stroke="#9fb3c8" stroke-width="2"/>`).join('')}</svg>`,
+  lamp: `<svg viewBox="0 0 80 70"><path d="M40 6c7 10 6 18 0 22-6-4-7-12 0-22z" fill="#ffb347"/><path d="M40 14c3 5 3 9 0 12-3-3-3-7 0-12z" fill="#6aa8ff"/><rect x="35" y="28" width="10" height="7" fill="#9ea3a9"/><path d="M22 66c-4 0-6-3-5-7l7-20c1-3 3-4 6-4h20c3 0 5 1 6 4l7 20c1 4-1 7-5 7z" fill="#eef6ff" stroke="#9fb3c8" stroke-width="2"/><rect x="62" y="34" width="4" height="34" rx="2" fill="#d8b27a" transform="rotate(30 64 50)"/></svg>`,
 };
-document.getElementById('skipPlan').onclick = (e) => { const b = document.getElementById('planBody'); const h = b.style.display === 'none'; b.style.display = h ? '' : 'none'; e.target.textContent = h ? 'Жоспарды жасыру ↓' : 'Жоспарды ашу ↑'; };
+const EQ = [['HCl', 'Тұз қышқылы', 1], ['NaOH', 'Натрий гидроксиді', 1], ['Al', 'Алюминий түйіршіктері', 1], ['tubes', 'Пробиркалар + штатив', 1], ['lamp', 'Шам + шақпақ', 1], ['AlCl3', 'Алюминий хлориді', 1], ['phen', 'Фенолфталеин', 0], ['🧲', 'Магнит', 0], ['⚖️', 'Таразы', 0]];
+const HYP = [['a', '🧪', 'Тек қышқылмен әрекеттеседі'], ['b', '⚖️', 'Қышқылмен де, сілтімен де әрекеттесіп, H₂ бөледі'], ['c', '🛡️', 'Ешқайсысымен әрекеттеспейді'], ['d', '💨', 'Сілтімен әрекеттесіп, O₂ бөледі']];
+const SAFE = [['🥽', 'Көзілдірік пен қолғап киемін', 1], ['💧', 'Ерітіндіні аз (1–2 мл) аламын', 1], ['👃', 'Газды иіскеп тексеремін', 0], ['↗️', 'Пробирка аузын адамға бағыттамаймын', 1], ['🔥', 'Шақпақты абайлап әкелемін', 1], ['✋', 'Тамған сілтіні қолмен сүртемін', 0]];
 
-// ---------- тәжірибелер ----------
+// ---------- 1. жоспар ----------
+let hyp = P.hyp || null; const picked = new Set(P.picked || []); const safeAns = P.safe || {};
+$('#hyp').innerHTML = HYP.map(([v, e, t]) => `<button data-h="${v}"><span class="em">${e}</span><span>${t}</span></button>`).join('');
+const syncHyp = () => document.querySelectorAll('#hyp button').forEach((b) => b.classList.toggle('on', b.dataset.h === hyp));
+document.querySelectorAll('#hyp button').forEach((b) => (b.onclick = () => { hyp = b.dataset.h; P.hyp = hyp; save(); syncHyp(); clearMarks(); }));
+$('#tiles').innerHTML = EQ.map(([k, t], i) => `<div class="tile" data-i="${i}">${SVG[k] || `<div class="em">${k}</div>`}<span>${t}</span></div>`).join('');
+function drawTray() { $('#tray').innerHTML = '<span class="lbl">Науа:</span>' + (picked.size ? [...picked].map((i) => `<span class="it">${SVG[EQ[i][0]] || EQ[i][0]}</span>`).join('') : '<span class="muted" style="font-size:13px">бос — заттарды бас</span>'); }
+document.querySelectorAll('#tiles .tile').forEach((t) => (t.onclick = () => { const i = +t.dataset.i; picked.has(i) ? picked.delete(i) : picked.add(i); t.classList.toggle('on', picked.has(i)); P.picked = [...picked]; save(); drawTray(); clearMarks(); }));
+document.querySelectorAll('#tiles .tile').forEach((t) => t.classList.toggle('on', picked.has(+t.dataset.i)));
+drawTray();
+$('#safe').innerHTML = SAFE.map(([e, t], i) => `<div class="sc" data-i="${i}"><div class="em">${e}</div><p>${t}</p><div class="yn"><button class="y" title="Дұрыс">✓</button><button class="n" title="Қате">✗</button></div></div>`).join('');
+const syncSafe = () => document.querySelectorAll('.sc').forEach((c) => { const v = safeAns[c.dataset.i]; c.querySelector('.y').classList.toggle('on', v === 1); c.querySelector('.n').classList.toggle('on', v === 0); });
+document.querySelectorAll('.sc').forEach((c) => { c.querySelector('.y').onclick = () => { safeAns[c.dataset.i] = 1; P.safe = safeAns; save(); syncSafe(); clearMarks(); }; c.querySelector('.n').onclick = () => { safeAns[c.dataset.i] = 0; P.safe = safeAns; save(); syncSafe(); clearMarks(); }; });
+syncHyp(); syncSafe();
+function clearMarks() { document.querySelectorAll('#v-plan .ok,#v-plan .bad').forEach((x) => x.classList.remove('ok', 'bad')); }
+$('#checkPlan').onclick = () => {
+  clearMarks(); let s = 0, total = 0;
+  void document.body.offsetWidth;
+  total += 2; const hb = document.querySelector(`#hyp button[data-h="${hyp}"]`);
+  if (hyp === 'b') { s += 2; hb.classList.add('ok'); } else if (hb) hb.classList.add('bad');
+  document.querySelectorAll('#tiles .tile').forEach((t) => { const need = !!EQ[t.dataset.i][2], has = picked.has(+t.dataset.i); total++; if (need === has) { s++; if (has) t.classList.add('ok'); } else t.classList.add('bad'); });
+  document.querySelectorAll('.sc').forEach((c) => { total++; const v = safeAns[c.dataset.i]; if (v === SAFE[c.dataset.i][2]) { s++; c.classList.add('ok'); } else c.classList.add('bad'); });
+  const pct = s / total, st = pct >= 0.95 ? 3 : pct >= 0.75 ? 2 : pct >= 0.5 ? 1 : 0;
+  document.querySelectorAll('#stars i').forEach((x, i) => { x.classList.remove('on'); setTimeout(() => x.classList.toggle('on', i < st), 150 + i * 250); });
+  $('#planFb').innerHTML = st === 3 ? `<b style="color:var(--good)">${s}/${total} — Керемет! Жоспар толық әрі қауіпсіз.</b>` : `<b>${s}/${total}.</b> Қызыл карточкаларды түзетіп, қайта тексер.${hyp && hyp !== 'b' ? ' Болжамды тәжірибеден кейін тексеруге болады!' : ''}`;
+  P.plan = { s, total, st }; save(); if (st === 3) { stepper.done('plan'); confetti(); guide && guide.say('planok'); } else guide && guide.say('planfix');
+};
+
+// ---------- қадамдар ----------
+let guide = null, labReady = null, molA = null, userNav = false;
+const stepper = views($('#stepper'), (v) => {
+  history.replaceState(null, '', location.search + '#' + v);
+  if (v === 'practice') initLab();
+  if (v === 'analysis') initMol();
+  if (v === 'reflect') { renderBadges(); renderScore(); }
+  if (v === 'conclusion' && !aiStarted) startAi();
+  molA && molA.pause(v !== 'analysis');
+  if (guide && userNav) guide.playGroup(v);
+});
+$('#stepper').addEventListener('pointerdown', () => (userNav = true), true);
+document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { userNav = true; stepper.show(b.dataset.go); }));
+
+// ---------- 2. тәжірибе ----------
 const EXPS = [
-  { n: 'Al + HCl', s: 'Алюминий + тұз қышқылы', steps: [['HCl', 't1', '1-пробиркаға HCl құй'], ['Al', 't1', 'Оған Al түйіршігін сал'], [null, 4500, 'Бақыла: көпіршіктер, жылу'], ['splint', 't1', 'Жанған шақпақты пробирка аузына әкел']] },
-  { n: 'Al + NaOH', s: 'Алюминий + натрий гидроксиді', steps: [['NaOH', 't2', '2-пробиркаға NaOH құй'], ['Al', 't2', 'Al түйіршігін сал'], [null, 4000, 'Бақыла: газ бөлінуі'], ['splint', 't2', 'Шақпақпен сутекті тексер']] },
-  { n: 'Al(OH)₃ амфотерлігі', s: 'AlCl₃ + NaOH → тұнба → ериді', steps: [['AlCl3', 't3', '3-пробиркаға AlCl₃ құй'], ['NaOH', 't3', 'NaOH құй → ақ тұнба'], ['NaOH', 't3', 'Тағы NaOH (артық) → тұнба ериді'], ['AlCl3', 't4', '4-пробиркаға AlCl₃ құй'], ['NaOH', 't4', 'NaOH құй → ақ тұнба'], ['HCl', 't4', 'HCl құй → тұнба ериді']] },
-  { n: 'Al + CuCl₂', s: 'Металл белсенділігі (қосымша)', steps: [['CuCl2', 't1', '1-пробиркаға CuCl₂ құй'], ['Al', 't1', 'Al түйіршігін сал'], [null, 6000, 'Бақыла: мыс бөлінуі, түс өзгеруі']] },
-  { n: 'Al + HNO₃ (конц.)', s: 'Пассивтелу', steps: [['HNO3', 't2', '2-пробиркаға конц. HNO₃ құй'], ['Al', 't2', 'Al түйіршігін сал'], [null, 3000, 'Бақыла: өзгеріс бар ма?']] },
-  { n: 'Еркін тәжірибе', s: 'Өз жоспарың бойынша', steps: [] },
+  { i: '🔴', n: 'Al + HCl', steps: [['HCl', 't1', '1-пробиркаға HCl құй'], ['Al', 't1', 'Al түйіршігін сал'], [null, 4500, 'Бақыла: көпіршіктер'], ['splint', 't1', 'Жанған шақпақты әкел']] },
+  { i: '🔵', n: 'Al + NaOH', steps: [['NaOH', 't2', '2-пробиркаға NaOH құй'], ['Al', 't2', 'Al түйіршігін сал'], [null, 4000, 'Бақыла: газ бөлінуі'], ['splint', 't2', 'Шақпақпен сутекті тексер']] },
+  { i: '⚪', n: 'Al(OH)₃ амфотер.', steps: [['AlCl3', 't3', '3-пробиркаға AlCl₃ құй'], ['NaOH', 't3', 'NaOH → ақ тұнба'], ['NaOH', 't3', 'Тағы NaOH → ериді'], ['AlCl3', 't4', '4-пробиркаға AlCl₃'], ['NaOH', 't4', 'NaOH → ақ тұнба'], ['HCl', 't4', 'HCl → тұнба ериді']] },
+  { i: '🟤', n: 'Al + CuCl₂', steps: [['CuCl2', 't1', '1-пробиркаға CuCl₂ құй'], ['Al', 't1', 'Al түйіршігін сал'], [null, 6000, 'Бақыла: мыс бөлінуі']] },
+  { i: '🟡', n: 'Al + HNO₃ конц.', steps: [['HNO3', 't2', '2-пробиркаға конц. HNO₃'], ['Al', 't2', 'Al түйіршігін сал'], [null, 3000, 'Бақыла: өзгеріс бар ма?']] },
+  { i: '✨', n: 'Еркін тәжірибе', steps: [] },
 ];
-let cur = EXPS[0];
-const ex = document.getElementById('exps');
-EXPS.forEach((e, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${i + 1}. ${e.n}</b><small>${e.s}</small>`; b.onclick = () => pick(e, b); ex.append(b); if (!i) b.classList.add('on'); });
-function pick(e, b) { cur = e; ex.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawSteps(-1); stepI = 0; window.__lab && window.__lab.reset(); }
-function drawSteps(now, done = []) { document.getElementById('steps').innerHTML = cur.steps.length ? cur.steps.map((s, i) => `<li class="${i === now ? 'now' : i < now || done.includes(i) ? 'done' : ''}">${s[2]}</li>`).join('') : '<li class="now">Кез келген реактивті кез келген пробиркаға қос. Не болатынын алдымен болжа!</li>'; }
+let cur = EXPS[0], stepI = 0;
+const ex = $('#exps');
+EXPS.forEach((e, i) => { const b = document.createElement('button'); b.innerHTML = `<i>${e.i}</i>${e.n}`; b.onclick = () => pick(e, b); ex.append(b); if (!i) b.classList.add('on'); });
+function pick(e, b) { cur = e; ex.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); stepI = 0; drawSteps(-1); window.__lab && window.__lab.reset(); }
+function drawSteps(now) { $('#steps').innerHTML = cur.steps.length ? cur.steps.map((s, i) => `<li class="${i === now ? 'now' : i < now ? 'done' : ''}">${s[2]}</li>`).join('') : '<li class="now">Кез келген реактивті кез келген пробиркаға қос — алдымен болжа!</li>'; }
 drawSteps(-1);
-
-// ---------- журнал ----------
-const J = document.getElementById('journal'); const logs = [];
+const J = $('#journal'); const logs = [];
 const ui = {
-  onLog(e) { if (!logs.length) J.innerHTML = ''; logs.push(e); const d = document.createElement('div'); d.className = 'entry' + (e.important ? ' imp' : ''); d.innerHTML = `<div class="tb">${e.tube}-пробирка · ${new Date().toLocaleTimeString('kk-KZ')}</div>${e.text}${e.eq ? `<div class="eq">${e.eq}</div>` : ''}`; J.prepend(d); trackSteps(e); },
-  onHover(t) { const h = document.getElementById('hover'); h.style.opacity = t ? 1 : 0; if (t) h.textContent = '✋ ' + t; },
-  onAction(a) { progress(a); },
+  onLog(e) {
+    if (!logs.length) J.innerHTML = ''; logs.push(e);
+    const d = document.createElement('div'); d.className = 'entry' + (e.important ? ' imp' : '');
+    d.innerHTML = `<div class="tb">${e.tube}-пробирка · ${new Date().toLocaleTimeString('kk-KZ')}</div>${e.text}${e.eq ? `<div class="eq">${e.eq}</div>` : ''}`; J.prepend(d); J.closest('.journal').scrollTop = 0;
+    const k = e.key; P.done = P.done || {};
+    if (k === 'hcl') P.done.hcl = 1; if (k === 'naoh') P.done.naoh = 1; if (k === 'pop') P.done.h2 = 1; if (k === 'ppt-oh' || k === 'ppt-h') P.done.amph = 1; if (k === 'cu') P.done.cu = 1; if (k === 'pass') P.done.pass = 1;
+    save();
+    if (k === 'pop') { const i = cur.steps.findIndex((s) => s[0] === 'splint' && s[1] === 't' + e.tube); if (i >= 0) { stepI = Math.max(stepI, i + 1); drawSteps(stepI); } }
+    if (Object.keys(P.done).length >= 3) stepper.done('practice');
+  },
+  onHover(t) { const h = $('#hover'); h.style.opacity = t ? 1 : 0; if (t) h.textContent = '✋ ' + t; },
+  onAction(a) {
+    if (!cur.steps.length) return; const s = cur.steps[stepI]; if (!s) return;
+    if (s[0] === a.id && s[1] === 't' + a.tube) { stepI++; while (cur.steps[stepI] && cur.steps[stepI][0] === null) { const w = cur.steps[stepI][1]; stepI++; setTimeout(() => drawSteps(stepI), w); } drawSteps(stepI); }
+  },
   onModeChange(m) { setModeUI(m); },
 };
-// қадамдарды автоматты белгілеу
-let stepI = 0;
-function progress(a) {
-  if (!cur.steps.length) return;
-  const s = cur.steps[stepI]; if (!s) return;
-  if (s[0] === a.id && s[1] === 't' + a.tube) { stepI++; while (cur.steps[stepI] && cur.steps[stepI][0] === null) { const w = cur.steps[stepI][1]; stepI++; setTimeout(() => drawSteps(stepI), w); } drawSteps(stepI); }
-}
-function trackSteps(e) { if (e.key === 'pop') { const i = cur.steps.findIndex((s) => s[0] === 'splint' && s[1] === 't' + e.tube); if (i >= 0) { stepI = Math.max(stepI, i + 1); drawSteps(stepI); } } }
-
-// ---------- зертхана ----------
-const lab = await createLab(document.getElementById('lab'), ui);
-window.__lab = lab;
 const HOW = {
-  mouse: '🖱️ <b>Тышқан:</b> затты бас (немесе басып тұрып сүйре) → пробирканың үстіне апар → қайта бас (жібер). Бос жерді сүйресең — камера айналады, дөңгелек — жақындату.',
-  hand: '🧤 <b>VR-қол:</b> нитрил қолғапты 3D қол тышқанды ұстанады. Затты басқанда саусақтар оны ұстайды, пробирка үстінде жібергенде қол өзі құяды. «Демо» батырмасы — қол тәжірибені өзі көрсетеді.',
-  camera: '📷 <b>Камера:</b> қолыңды камераға көрсет. Қолды жылжыту — 3D қолды жылжытады; бас бармақ пен сұқ саусақты <b>қысу (шымшу)</b> — затты ұстау; пробирка үстінде <b>саусақтарды ашу</b> — құю.',
+  mouse: '🖱️ <b>Тышқан:</b> затты бас → пробирка үстіне апар → қайта бас. Бос жерді сүйресең — камера айналады.',
+  hand: '🧤 <b>VR-қол:</b> қол тышқанның артынан жүреді. Затты бас — саусақтар ұстайды; пробирка үстінде бас — құяды.',
+  camera: '📷 <b>Камера:</b> қолыңды көрсет. <b>Шымшу</b> (бас бармақ + сұқ саусақ) — ұстау, пробирка үстінде <b>ашу</b> — құю.',
 };
-function setModeUI(m) { document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); document.getElementById('howto').innerHTML = HOW[m]; }
+function setModeUI(m) { document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); $('#howto').innerHTML = HOW[m]; }
 setModeUI('mouse');
-document.querySelectorAll('#modes button').forEach((b) => b.onclick = async () => {
-  const m = b.dataset.m; lab.setMode(m); setModeUI(m);
-  if (m === 'camera') startCamera(); else stopCamera();
-});
-document.getElementById('resetBtn').onclick = () => { lab.reset(); stepI = 0; drawSteps(-1); toast('Пробиркалар тазаланды'); };
-document.getElementById('snd').onclick = (e) => { sfx.on = !sfx.on; e.target.textContent = sfx.on ? '🔊 Дыбыс' : '🔇 Дыбыссыз'; };
-document.getElementById('demoBtn').onclick = async () => {
-  if (!cur.steps.length) return toast('Еркін режимде демо жоқ — өзің жаса!');
-  lab.reset(); stepI = 0; setModeUI('hand'); stopCamera();
-  const seq = cur.steps.map(([g, t]) => (g ? { grab: g, to: t } : { wait: t }));
-  await lab.demo(seq, (i) => drawSteps(i));
-  drawSteps(cur.steps.length);
-};
+function initLab() {
+  if (labReady) return labReady;
+  labReady = (async () => {
+    const { createLab, sfx } = await import('./js/lab.js');
+    const lab = await createLab($('#lab'), ui); window.__lab = lab;
+    document.querySelectorAll('#modes button').forEach((b) => (b.onclick = () => { const m = b.dataset.m; lab.setMode(m); setModeUI(m); if (m === 'camera') startCamera(); else stopCamera(); }));
+    $('#resetBtn').onclick = () => { lab.reset(); stepI = 0; drawSteps(-1); toast('Пробиркалар тазаланды'); };
+    $('#snd').onclick = (e) => { sfx.on = !sfx.on; e.target.textContent = sfx.on ? '🔊 Дыбыс' : '🔇 Дыбыссыз'; };
+    $('#demoBtn').onclick = async () => {
+      if (!cur.steps.length) return toast('Еркін режимде демо жоқ — өзің жаса!');
+      lab.reset(); stepI = 0; setModeUI('hand'); stopCamera();
+      const idx = EXPS.indexOf(cur) + 1; guide && guide.playGroup('demo' + idx);
+      await lab.demo(cur.steps.map(([g, t]) => (g ? { grab: g, to: t } : { wait: t })), (i) => drawSteps(i));
+      drawSteps(cur.steps.length);
+    };
+    return lab;
+  })();
+  return labReady;
+}
+$('#fullBtn').onclick = () => { const w = $('#labWrap'); const on = w.classList.toggle('full'); document.body.classList.toggle('labfull', on); $('#fullBtn').textContent = on ? '✕ Шығу' : '⛶ Толық экран'; if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#labWrap').classList.contains('full')) { $('#labWrap').classList.remove('full'); document.body.classList.remove('labfull'); $('#fullBtn').textContent = '⛶ Толық экран'; } });
 
-// ---------- камера (MediaPipe Hands) ----------
+// камера (MediaPipe Hands)
 let landmarker, stream, raf;
 async function startCamera() {
-  const box = document.getElementById('cam'), st = document.getElementById('camSt'); box.style.display = 'block';
+  const box = $('#cam'), st = $('#camSt'); box.style.display = 'block';
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
-    const v = document.getElementById('vid'); v.srcObject = stream; await v.play();
+    const v = $('#vid'); v.srcObject = stream; await v.play();
     if (!landmarker) {
       st.textContent = 'Қол тану моделі жүктелуде…';
       const { FilesetResolver, HandLandmarker } = await import('./vendor/mediapipe/vision_bundle.mjs');
@@ -215,8 +415,7 @@ async function startCamera() {
       landmarker = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'vendor/mediapipe/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
     }
     st.textContent = 'Қолыңды көрсет ✋';
-    const c = document.getElementById('camc'), g = c.getContext('2d');
-    let pinched = false, last = -1;
+    const c = $('#camc'), g = c.getContext('2d'); let pinched = false, last = -1;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (v.currentTime === last) return; last = v.currentTime;
@@ -227,33 +426,137 @@ async function startCamera() {
       g.fillStyle = '#4fd1c5'; lm.forEach((p) => { g.beginPath(); g.arc(p.x * c.width, p.y * c.height, 4, 0, 7); g.fill(); });
       const size = Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
       const pd = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / size;
-      if (!pinched && pd < 0.32) pinched = true; else if (pinched && pd > 0.5) pinched = false; // гистерезис
+      if (!pinched && pd < 0.32) pinched = true; else if (pinched && pd > 0.5) pinched = false;
       st.textContent = pinched ? '✊ Ұстап тұрсың' : '🖐 Ашық қол';
-      const x = 1 - lm[9].x, y = lm[9].y;
-      const curl = pinched ? [0.6, 0.7, 0.7, 0.7, 0.7] : [0.1, 0.1, 0.1, 0.1, 0.1];
-      lab.cameraInput({ x: Math.min(1, Math.max(0, (x - 0.15) / 0.7)), y: Math.min(1, Math.max(0, (y - 0.15) / 0.7)), pinch: pinched, curl });
+      const x = 1 - lm[9].x, y = lm[9].y, curl = pinched ? [0.6, 0.7, 0.7, 0.7, 0.7] : [0.1, 0.1, 0.1, 0.1, 0.1];
+      window.__lab.cameraInput({ x: Math.min(1, Math.max(0, (x - 0.15) / 0.7)), y: Math.min(1, Math.max(0, (y - 0.15) / 0.7)), pinch: pinched, curl });
     };
     loop();
-  } catch (e) {
-    st.textContent = 'Камера қолжетімсіз'; toast('Камераға рұқсат берілмеді немесе камера жоқ. Сайт https немесе localhost арқылы ашылуы керек.', 5000);
-    console.warn(e);
-  }
+  } catch (e) { st.textContent = 'Камера қолжетімсіз'; toast('Камераға рұқсат берілмеді немесе камера жоқ. Сайт https немесе localhost арқылы ашылуы керек.', 5000); console.warn(e); }
 }
-function stopCamera() { document.getElementById('cam').style.display = 'none'; cancelAnimationFrame(raf); stream && stream.getTracks().forEach((t) => t.stop()); stream = null; }
+function stopCamera() { $('#cam').style.display = 'none'; cancelAnimationFrame(raf); stream && stream.getTracks().forEach((t) => t.stop()); stream = null; }
+
+// ---------- 3. талдау ----------
+function initMol() {
+  if (molA) return;
+  const resetCaps = () => ($('#caps').innerHTML = '<div>…</div><div>…</div><div>…</div><div>…</div>');
+  resetCaps();
+  molA = createMolAnim($('#mol'), (i, txt) => { if (i < 0) return resetCaps(); const d = $('#caps').children[i]; if (d) { d.innerHTML = txt; [...$('#caps').children].forEach((x, j) => x.classList.toggle('on', j === i)); } });
+  $('#legend').innerHTML = molA.legend.map(([s, c, t]) => `<span><i style="background:${c}"></i><b>${s}</b> — ${t}</span>`).join('');
+  document.querySelectorAll('#scen button').forEach((b) => (b.onclick = () => { document.querySelectorAll('#scen button').forEach((x) => x.classList.toggle('on', x === b)); resetCaps(); molA.set(b.dataset.s); P.scen = P.scen || {}; P.scen[b.dataset.s] = 1; save(); }));
+  P.scen = P.scen || {}; P.scen.hcl = 1; save();
+}
+const QS = [
+  ['⏳', 'Неге Al тұз қышқылымен бірден емес, біраз кейін әрекеттесті?', 'Бетінде тығыз <b>Al₂O₃</b> қабықшасы бар. Алдымен ол ериді: Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O, содан кейін металл әрекеттеседі.'],
+  ['🔥', 'Бөлінген газдың сутек екенін қалай дәлелдедің?', 'Жанған шақпақ «шыққыл» дыбыс берді: 2H₂ + O₂ → 2H₂O. Оттек болса, шақпақ жарқырап жанар еді.'],
+  ['⚖️', 'Al(OH)₃ артық NaOH-та да, HCl-да да еріді. Бұл нені дәлелдейді?', 'Al(OH)₃ — <b>амфотерлі</b>: қышқылмен негіз ретінде, сілтімен қышқыл ретінде әрекеттеседі.'],
+  ['🚛', 'Неге концентрлі HNO₃ алюминий цистерналарда тасымалданады?', 'Концентрлі HNO₃ алюминийді <b>пассивтейді</b> — тығыз оксид қабықшасы түзіліп, реакция тоқтайды.'],
+  ['🍲', 'Неге алюминий кастрюльде қышқыл не сілтілі тағамды ұзақ сақтамайды?', 'Оксид қабықшасы мен металл қышқылда да, сілтіде де ериді — ыдыс бүлінеді, тағамға Al³⁺ иондары өтеді.'],
+  ['🧠', 'Na, Mg, Al-ды NaOH ерітіндісіне салса, қайсысы сілтімен әрекеттеседі?', 'Тек <b>Al</b> (амфотерлі). Na ерітіндідегі <b>сумен</b> әрекеттеседі, Mg сілтімен әрекеттеспейді.'],
+];
+$('#qgrid').innerHTML = QS.map(([e, q, a], i) => `<div class="flip" data-i="${i}"><div class="fi"><div class="fa"><span class="em">${e}</span>${q}<small>Ойландың ба? Аудару үшін бас ↻</small></div><div class="fb">${a}</div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach((f) => (f.onclick = () => { f.classList.toggle('on'); P.flips = P.flips || {}; P.flips[f.dataset.i] = 1; save(); if (Object.keys(P.flips).length >= 6) stepper.done('analysis'); }));
+
+// ---------- 4. қорытынды + ЖИ ----------
+const B = [
+  ['Гипотеза ', ['расталды', 'расталмады'], '. '],
+  ['Алюминий тұз қышқылымен ', ['әрекеттесіп, сутек бөлді', 'әрекеттеспеді', 'әрекеттесіп, хлор бөлді'], '. '],
+  ['Натрий гидроксидімен ', ['әрекеттесіп, сутек бөлді', 'әрекеттеспеді', 'әрекеттесіп, оттек бөлді'], '. '],
+  ['Al(OH)₃ тұнбасы ', ['қышқылда да, сілтіде де еріді', 'тек қышқылда еріді', 'ешқайсысында ерімеді'], '. '],
+  ['Концентрлі HNO₃-те алюминий ', ['пассивтелді', 'қарқынды еріді'], '. '],
+  ['Демек, алюминий — ', ['амфотерлі', 'тек негіздік қасиетті'], ' металл.'],
+];
+$('#builder').innerHTML = B.map(([a, o, z], i) => `${a}<select data-i="${i}"><option value="">— таңда —</option>${o.map((x, j) => `<option value="${j}">${x}</option>`).join('')}</select>${z}`).join('');
+document.querySelectorAll('#builder select').forEach((s) => (s.onchange = () => s.classList.remove('ok', 'bad')));
+$('#checkConcl').onclick = () => {
+  let ok = 0; document.querySelectorAll('#builder select').forEach((s) => { const i = +s.dataset.i; const right = i === 0 ? (hyp === 'b' ? '0' : '1') : '0'; const g = s.value === right; s.classList.toggle('ok', g); s.classList.toggle('bad', !g); ok += g; });
+  $('#conclFb').innerHTML = ok === B.length ? '<span style="color:var(--good)">✅ Қорытынды дұрыс!</span>' : `<span style="color:var(--bad)">${ok}/${B.length} — қызылдарды түзет</span>`;
+  P.concl = ok; save(); if (ok === B.length) confetti(40);
+};
+const AI = [
+  { s: ['Тәжірибеде алюминий тұз қышқылымен әрекеттесіп, сутек бөлді.', 'Алюминий натрий гидроксиді ерітіндісімен әрекеттескенде оттек газы бөлінеді.', 'Алюминий гидроксиді артық сілтіде ериді, сондықтан ол амфотерлі.', 'Демек, алюминий — амфотерлі металл.'], w: 1, why: 'Сілтімен әрекеттескенде де <b>сутек</b> бөлінеді: 2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂↑. Шақпақ «шыққыл» дыбыс берді!' },
+  { s: ['Алюминий бетіндегі оксид қабықшасы реакцияны алғашында баяулатты.', 'Al + HCl теңдеуі: 2Al + 6HCl → 2AlCl₃ + 3H₂↑.', 'Концентрлі азот қышқылымен алюминий ең қарқынды әрекеттеседі.', 'Al(OH)₃ ақ іркілдек тұнба түрінде түзілді.'], w: 2, why: 'Концентрлі HNO₃ алюминийді <b>пассивтейді</b> — тәжірибеде ешқандай өзгеріс болмады.' },
+  { s: ['AlCl₃ ерітіндісіне NaOH қосқанда ақ тұнба түзілді.', 'Al(OH)₃ тек қышқылда ериді, ал сілтіде ерімейді.', 'Алюминий мыс(II) хлоридінен мысты ығыстырып шығарды.', 'Бөлінген газдың сутек екенін шақпақ сынағы дәлелдеді.'], w: 1, why: '3-пробиркада артық NaOH қосқанда тұнба <b>еріп кетті</b>: Al(OH)₃ + NaOH → Na[Al(OH)₄].' },
+];
+let aiI = 0, aiStarted = false; const aiDone = new Set(P.ai || []);
+const chat = $('#chat');
+function msg(html, me) { const d = document.createElement('div'); d.className = 'msg' + (me ? ' me' : ''); d.innerHTML = `<div class="av">${me ? '🧑‍🎓' : '🤖'}</div><div class="bb">${html}</div>`; chat.append(d); chat.scrollTop = chat.scrollHeight; return d; }
+async function startAi() {
+  aiStarted = true; const my = (startAi.tok = (startAi.tok || 0) + 1);
+  if (aiI === 0 && chat.children.length === 0) chat.innerHTML = '';
+  msg(`ЖИ, менің №9 зертханалық жұмысым бойынша қорытынды жазып берші. <span class="muted">(${aiI + 1}-нұсқа)</span>`, true);
+  const t = msg('<span class="typing"><i></i><i></i><i></i></span>'); await new Promise((r) => setTimeout(r, 1200));
+  const a = AI[aiI]; const bb = t.querySelector('.bb'); bb.innerHTML = '';
+  for (const [i, s] of a.s.entries()) { const sp = document.createElement('span'); sp.className = 'sen'; sp.dataset.i = i; bb.append(sp, ' '); for (const ch of s) { if (my !== startAi.tok) break; sp.textContent += ch; await new Promise((r) => setTimeout(r, 10)); } sp.textContent = s; chat.scrollTop = chat.scrollHeight; }
+  const ai = aiI; bb.querySelectorAll('.sen').forEach((sp) => (sp.onclick = () => judge(sp, a, ai)));
+  $('#foundN').textContent = `${aiDone.size}/3`;
+}
+function judge(sp, a, ai) {
+  if (sp.closest('.bb').dataset.done) return;
+  if (+sp.dataset.i === a.w) {
+    sp.classList.add('wrong'); sp.closest('.bb').dataset.done = 1; aiDone.add(ai); P.ai = [...aiDone]; save();
+    msg(`✅ <b>Дұрыс таптың!</b> ${a.why}<br><span class="muted">Есіңде болсын: ЖИ жауабын әрқашан бақылау нәтижесімен тексер.</span>`);
+    $('#foundN').textContent = `${aiDone.size}/3`; confetti(30); guide && guide.say('cok');
+    if (aiDone.size >= 3) stepper.done('conclusion');
+  } else { sp.classList.add('right'); setTimeout(() => sp.classList.remove('right'), 900); toast('Бұл сөйлем дұрыс. Тәжірибедегі бақылауыңмен салыстыр!'); guide && guide.say('cno'); }
+}
+$('#nextAi').onclick = () => { const w = $('#why').value.trim(); if (w) { msg(w, true); P.why = (P.why || []).concat(w); save(); $('#why').value = ''; } aiI = (aiI + 1) % AI.length; startAi(); };
+
+// ---------- 5. рефлексия ----------
+const BADGES = [
+  ['🧭', 'Жоспаршы', () => P.plan && P.plan.st >= 2], ['🔴', 'Қышқыл зерттеушісі', () => P.done?.hcl], ['🔵', 'Сілті зерттеушісі', () => P.done?.naoh],
+  ['💥', 'Сутек детективі', () => P.done?.h2], ['⚖️', 'Амфотерлік шебері', () => P.done?.amph], ['⚛️', 'Микроәлем', () => P.scen && Object.keys(P.scen).length >= 3],
+  ['💭', 'Ойшыл', () => P.flips && Object.keys(P.flips).length >= 4], ['✍️', 'Қорытынды жазушы', () => P.concl >= 5], ['🔎', 'ЖИ сыншысы', () => P.ai && P.ai.length >= 2],
+];
+function renderBadges() { const el = $('#badges'); if (!el) return; el.innerHTML = BADGES.map(([e, t, f]) => `<div class="bdg ${f() ? 'on' : ''}"><div class="em">${e}</div>${t}</div>`).join(''); }
+const SE = ['Тәжірибені өзім жоспарладым', 'Al + HCl, Al + NaOH тәжірибесін жүргіздім', 'Сутекті шақпақпен дәлелдедім', 'Al(OH)₃ амфотерлігін түсіндіре аламын', 'Теңдеулерді (иондық түрде) жаза аламын', 'ЖИ жауабындағы қатені тауып, дәлелдедім'];
+P.se = P.se || {};
+$('#se').innerHTML = SE.map((t, i) => `<div class="r"><span>${t}</span><div class="st" data-i="${i}">${[1, 2, 3].map((k) => `<button data-k="${k}">⭐</button>`).join('')}</div></div>`).join('');
+const syncSE = () => document.querySelectorAll('#se .st').forEach((s) => s.querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.k <= (P.se[s.dataset.i] || 0))));
+document.querySelectorAll('#se .st button').forEach((b) => (b.onclick = () => { P.se[b.parentElement.dataset.i] = +b.dataset.k; save(); syncSE(); renderScore(); }));
+syncSE();
+document.querySelectorAll('#mood button').forEach((b, i) => { b.classList.toggle('on', P.mood === i); b.onclick = () => { P.mood = i; save(); document.querySelectorAll('#mood button').forEach((x, j) => x.classList.toggle('on', j === i)); }; });
+let shown = 0;
+function renderScore() {
+  const b = BADGES.filter(([, , f]) => f()).length / BADGES.length, s = Object.values(P.se).reduce((a, x) => a + x, 0) / (SE.length * 3);
+  const p = Math.round((b * 0.6 + s * 0.4) * 100);
+  const r = $('#ring'); const from = shown; shown = p; const t0 = performance.now();
+  const anim = (t) => { const k = Math.min(1, (t - t0) / 900); const v = Math.round(from + (p - from) * k); r.style.setProperty('--p', v); $('#ringN').textContent = v + '%'; if (k < 1) requestAnimationFrame(anim); };
+  requestAnimationFrame(anim);
+  if (p >= 80) stepper.done('reflect');
+}
+renderBadges();
 
 // ---------- есеп ----------
 function report() {
-  const hyp = document.querySelector('[name=hyp]:checked');
-  return `№9 ЗЕРТХАНАЛЫҚ ТӘЖІРИБЕ: Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі\nГипотеза: ${hyp ? hyp.parentElement.textContent.trim() : '—'}\nЖоспар бағасы: ${window.__plan ? window.__plan.s + '/' + window.__plan.total : '—'}\n\nБАҚЫЛАУЛАР:\n${logs.map((l) => `[${l.tube}-пробирка] ${l.text.replace(/<[^>]+>/g, '')}${l.eq ? '\n   ' + l.eq.replace(/\n/g, '\n   ') : ''}`).join('\n')}\n\nҚОРЫТЫНДЫ:\n${document.getElementById('concl').value || '—'}\n`;
+  const h = HYP.find((x) => x[0] === hyp);
+  const sel = [...document.querySelectorAll('#builder select')].map((s, i) => B[i][0] + (s.value ? B[i][1][s.value] : '…') + B[i][2]).join('');
+  return `№9 ЗЕРТХАНАЛЫҚ ТӘЖІРИБЕ: Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі\n\nГипотеза: ${h ? h[2] : '—'}\nЖоспар бағасы: ${P.plan ? P.plan.s + '/' + P.plan.total : '—'}\n\nБАҚЫЛАУЛАР:\n${logs.map((l) => `[${l.tube}-пробирка] ${l.text.replace(/<[^>]+>/g, '')}${l.eq ? '\n   ' + l.eq.replace(/\n/g, '\n   ') : ''}`).join('\n') || '—'}\n\nҚОРЫТЫНДЫ:\n${sel}\n${$('#concl').value}\n\nЖИ жауабындағы табылған қателер: ${aiDone.size}/3\n${(P.why || []).map((w) => '— ' + w).join('\n')}\n\nӨЗІН-ӨЗІ БАҒАЛАУ:\n${SE.map((t, i) => `${'★'.repeat(P.se[i] || 0)}${'☆'.repeat(3 - (P.se[i] || 0))} ${t}`).join('\n')}\nМарапаттар: ${BADGES.filter(([, , f]) => f()).map(([, t]) => t).join(', ') || '—'}\n`;
 }
-document.getElementById('copyRep').onclick = async () => { await navigator.clipboard.writeText(report()); toast('Есеп көшірілді — ЖИ-ге қоюға болады'); };
-document.getElementById('dlRep').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([report()], { type: 'text/plain' })); a.download = 'Зертханалық_есеп_№9.txt'; a.click(); };
-const SE = ['Тәжірибені жоспарладым (гипотеза, реактивтер, қауіпсіздік)', 'Al + HCl тәжірибесін жүргізіп, сутекті дәлелдедім', 'Al + NaOH тәжірибесін жүргіздім', 'Al(OH)₃ амфотерлігін дәлелдедім', 'Теңдеулерді (иондық түрде де) жаздым', 'ЖИ жауабын тексеріп, қатесін таптым'];
-document.getElementById('fullBtn').onclick = () => { const w = document.getElementById('labWrap'); const on = w.classList.toggle('full'); document.getElementById('fullBtn').textContent = on ? '✕ Шығу' : '⛶ Толық экран'; if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); };
-const qs = new URLSearchParams(location.search);
-if (qs.get('exp')) ex.querySelectorAll('button')[+qs.get('exp') - 1].click();
-if (qs.get('demo')) document.getElementById('demoBtn').click();
-document.getElementById('selfEval').innerHTML = SE.map((t) => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--text)"><input type="checkbox" style="width:auto">${t}</label>`).join('');
+const copy = async () => { try { await navigator.clipboard.writeText(report()); toast('Есеп көшірілді — ЖИ-ге қоюға болады'); } catch (e) { toast('Көшіру мүмкін болмады'); } };
+$('#copyRep').onclick = copy; $('#copyRep2').onclick = copy;
+$('#dlRep').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([report()], { type: 'text/plain' })); a.download = 'Зертханалық_есеп_№9.txt'; a.click(); confetti(); };
+
+// ---------- конфетти ----------
+function confetti(n = 70) {
+  const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.append(c); const g = c.getContext('2d');
+  const cols = ['#0d9e98', '#4c6ef5', '#f5c542', '#e0464c', '#8a5cf6', '#16c47f'];
+  const ps = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 14, vy: -8 - Math.random() * 10, c: cols[(Math.random() * 6) | 0], a: Math.random() * 6 }));
+  let f = 0; const step = () => { g.clearRect(0, 0, c.width, c.height); ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.a += 0.2; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-5, -3, 10, 6); g.restore(); }); if (++f < 110) requestAnimationFrame(step); else c.remove(); }; step();
+}
+
+// ---------- бастау ----------
+const hv = location.hash.slice(1);
+const start = qs.get('exp') || qs.get('demo') || qs.get('full') ? 'practice' : (['plan', 'practice', 'analysis', 'conclusion', 'reflect'].includes(hv) ? hv : 'plan');
+stepper.show(start);
+if (qs.get('full')) $('#fullBtn').click();
+if (start === 'practice') {
+  await initLab();
+  if (qs.get('exp')) ex.querySelectorAll('button')[+qs.get('exp') - 1].click();
+  if (qs.get('demo')) $('#demoBtn').click();
+}
+guide = await mountGuide({ page: 'lab' });
+window.__labPage = { stepper, P };
 </script>
 </body>
 </html>

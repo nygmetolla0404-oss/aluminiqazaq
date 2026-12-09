@@ -26,10 +26,11 @@ export async function createStage(container, opts = {}) {
     env = 'studio', background = null, bloom = false, shadows = true,
     camPos = [0, 1.2, 3], target = [0, 0.4, 0], fov = 40, autoRotate = false,
     exposure = 1.0, controls: useControls = true, minDist = 0.5, maxDist = 12,
-    bgEnv = true, bgBlur = 0.45, bgIntensity = 0.55, envIntensity = 1,
+    bgEnv = false, bgBlur = 0.45, bgIntensity = 0.55, envIntensity = 1,
+    gradient = ['#e4f0fc', '#9dbde2'], transparent = false,
   } = opts;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: !background, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: transparent || !background, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -46,6 +47,7 @@ export async function createStage(container, opts = {}) {
   const envTex = await loadEnv(renderer, env);
   scene.environment = envTex;
   if (bgEnv && !background) { scene.background = envTex; scene.backgroundBlurriness = bgBlur; scene.backgroundIntensity = bgIntensity; }
+  else if (!background && !transparent && gradient) scene.background = gradientTexture(...gradient);
 
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
   key.position.set(2.5, 4, 2);
@@ -98,6 +100,15 @@ export async function createStage(container, opts = {}) {
   if (loader) loader.classList.add('hide');
 
   return { THREE, scene, camera, renderer, controls, composer, key, envTex, onFrame: (f) => fns.push(f), resize };
+}
+
+// Тік градиентті фон (ақшыл көк — күміс түсті металл фонмен араласпайды)
+export function gradientTexture(top, bottom, mid = null) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, top); if (mid) gr.addColorStop(0.55, mid); gr.addColorStop(1, bottom);
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 // Көлеңке түсетін еден (көрінбейтін, тек көлеңке)

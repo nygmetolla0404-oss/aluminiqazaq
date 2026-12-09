@@ -2,214 +2,201 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Алюминий квесті — ойын</title>
+<title>Алюминий батыры: зертхана квесті — ойын</title>
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
-.hud2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.hud2 .pill{font-size:15px;padding:6px 12px}
-.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.levels span{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:700;color:var(--muted)}
-.levels span.now{background:var(--accent2);color:#0a1430}.levels span.ok{background:rgba(94,224,138,.2);color:var(--good)}
-.stage{min-height:420px}
-.mt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;max-width:900px}
-.mt div{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,1.4vw,17px);cursor:pointer;background:rgba(122,162,255,.14);transition:transform .1s}
-.mt div:hover{transform:scale(1.12)}.mt div.e{visibility:hidden}
-.mt div.y{background:var(--good);color:#06220f}.mt div.n{background:var(--bad);color:#fff}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(max-width:700px){.opts{grid-template-columns:1fr}}
-.opts button{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:600 16px var(--font);cursor:pointer;text-align:left}
-.opts button:hover{border-color:var(--accent)}.opts button.y{background:rgba(94,224,138,.25);border-color:var(--good)}.opts button.n{background:rgba(255,107,107,.25);border-color:var(--bad)}
-.eqline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-family:"SF Mono",Menlo,monospace;margin:14px 0}
-.eqline input{width:58px;text-align:center;font-size:20px;padding:6px}
-.big{font-size:64px;text-align:center}
-.timer{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 14px}.timer i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
-.lb td,.lb th{padding:6px 10px}
-@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}.popin{animation:pop .3s ease-out}
+:root{--oyu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' viewBox='0 0 60 22'%3E%3Cg fill='none' stroke='%23d9a63a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M30 21 C30 11 21 5 15 9 C10 12 13 18 18 16 C21 15 20 11 17 12'/%3E%3Cpath d='M30 21 C30 11 39 5 45 9 C50 12 47 18 42 16 C39 15 40 11 43 12'/%3E%3Cpath d='M0 21 H60' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E")}
+/* HUD */
+.qhud{display:flex;align-items:center;gap:10px;flex:none}
+.qtitle{display:flex;align-items:center;gap:10px}
+.qtitle .em{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#ffd43b,#f08c00);box-shadow:0 6px 16px rgba(240,140,0,.35)}
+.qtitle h1{font-size:22px;margin:0}.qtitle small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.chips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;box-shadow:var(--shadow)}
+.chip small{font-weight:600;color:var(--muted)}
+.ib{border:1px solid var(--line);background:#fff;border-radius:12px;height:38px;min-width:38px;padding:0 10px;font:700 14px var(--font);cursor:pointer;color:var(--text)}
+.ib:hover{border-color:var(--accent)} .ib.on{background:var(--warn-l);border-color:var(--warn)}
+body[data-v="map"] #hMap{display:none}
+/* views */
+.qv{display:none;flex:1;min-height:0}
+body[data-v="map"] #mapView,body[data-v="station"] #stView,body[data-v="final"] #finalView{display:flex}
+/* map */
+#mapView{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-l)}
+#mapView svg.land{position:absolute;inset:0;width:100%;height:100%}
+#mapView:before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--oyu) repeat-x;z-index:3;opacity:.9}
+#mapView:after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--oyu) repeat-x;transform:scaleY(-1);z-index:3;opacity:.9}
+#nodes{position:absolute;inset:0;z-index:4}
+.node{position:absolute;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--font)}
+.node .disc{position:relative;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:#fff;border:5px solid var(--c);box-shadow:0 10px 22px rgba(30,50,80,.3),inset 0 -6px 0 rgba(0,0,0,.06);transition:transform .2s}
+.node .disc em{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:800 14px var(--font);font-style:normal;display:grid;place-items:center;border:2px solid #fff}
+.node:hover .disc{transform:scale(1.1) rotate(-4deg)}
+.node .tag{background:rgba(255,255,255,.95);border-radius:12px;padding:5px 10px;box-shadow:0 6px 14px rgba(30,50,80,.18);text-align:center;max-width:190px}
+.node .tag b{display:block;font-size:14px;color:var(--text)}.node .tag small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}.node .tag i{color:#f0a500;font-style:normal;letter-spacing:1px}
+.node.locked .disc{background:#e8edf3;border-color:#b8c3d1;filter:grayscale(1);font-size:26px}
+.node.done .disc{background:linear-gradient(145deg,#fff,#e6fff1)}
+.node.next .disc{animation:pulseN 1.4s infinite}
+@keyframes pulseN{0%,100%{box-shadow:0 0 0 0 rgba(240,140,0,.55),0 10px 22px rgba(30,50,80,.3)}50%{box-shadow:0 0 0 16px rgba(240,140,0,0),0 10px 22px rgba(30,50,80,.3)}}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:translate(-50%,-50%)}20%,60%{transform:translate(calc(-50% - 7px),-50%)}40%,80%{transform:translate(calc(-50% + 7px),-50%)}}
+#finishFlag{position:absolute;left:95%;top:21%;transform:translate(-50%,-50%);z-index:4;border:0;background:none;cursor:pointer;font-size:46px;filter:grayscale(.8) opacity(.6);text-align:center}
+#finishFlag small{display:block;font:800 13px var(--font);color:var(--text);background:#fff;border-radius:10px;padding:2px 8px}
+#finishFlag.ready{filter:none;animation:floaty 1.6s infinite}
+#mapMsg{position:absolute;left:24px;top:36px;z-index:4;background:rgba(255,255,255,.92);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);max-width:430px;font-size:15px}
+#mapMsg:before{content:"🏹 Алюминий батыры";display:block;font-weight:900;font-size:18px;color:#b3261e;margin-bottom:2px}
+/* station */
+#stView{gap:12px}
+.side{width:clamp(320px,27vw,430px);flex:none;display:flex;flex-direction:column;gap:10px;padding:14px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);position:relative}
+.side:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--oyu) repeat-x;background-size:44px 16px;opacity:.7;border-radius:18px 18px 0 0}
+.sh{display:flex;align-items:center;gap:10px;margin-top:6px}
+.sh #stIc{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:25px;color:#fff;flex:none}
+.sh b{font-size:18px;display:block;line-height:1.2}.sh .dots{display:flex;gap:4px;margin-top:4px}
+.sh .dots i{width:18px;height:6px;border-radius:4px;background:var(--line)}.sh .dots i.ok{background:var(--good)}.sh .dots i.now{background:var(--warn)}
+.sh .pts{margin-left:auto;text-align:center;font:900 22px var(--font);color:var(--accent-d)}.sh .pts small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.q{font-size:17px;line-height:1.4;background:linear-gradient(135deg,#fff8e6,#fff);border:1px solid #f6dfae;border-radius:14px;padding:10px 12px}
+.q small{display:block;font-size:12px;font-weight:800;color:#a35b00;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.howto{font-size:13.5px;color:var(--muted);background:var(--panel2);border-radius:12px;padding:8px 11px;line-height:1.45}
+.fb{font-size:14.5px;border-radius:12px;padding:9px 12px;background:var(--panel2);border:1px solid var(--line);line-height:1.45;animation:fadeUp .3s both}
+.fb.ok{background:var(--good-l);border-color:#9fe0b6}.fb.bad{background:var(--bad-l);border-color:#f3b0b2}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}.meter div{flex:1;height:12px;border-radius:8px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd43b,#f08c00,#e0464c)}
+.shots{font-size:18px;letter-spacing:2px}.shots span{font-size:13px;color:var(--muted);letter-spacing:0}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opts button{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:#fff;font:600 14.5px var(--font);cursor:pointer;color:var(--text);transition:all .15s}
+.opts button:hover{border-color:var(--accent);transform:translateX(3px)}.opts button.y{background:var(--good-l);border-color:var(--good)}.opts button.n{background:var(--bad-l);border-color:var(--bad);opacity:.7}
+#stage{flex:1;min-width:0;position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:linear-gradient(180deg,#e4f0fc,#bcd6f0)}
+#c3d{position:absolute;inset:0}#c3d canvas{display:block;width:100%!important;height:100%!important}
+.overlay{position:absolute;inset:0;z-index:3;display:none;background:linear-gradient(160deg,#f7fbff,#e2eefb);transition:opacity .5s}
+body[data-mode="html"] .overlay,body[data-mode="mixed"] .overlay{display:flex}
+.overlay.fade{opacity:0}
+.floatPts{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:900 46px var(--font);color:#159a4a;text-shadow:0 4px 0 #fff,0 8px 18px rgba(0,0,0,.2);z-index:9;pointer-events:none;animation:flo 1.5s ease-out forwards;text-align:center}
+.floatPts small{display:block;font-size:18px}.floatPts.neg{color:#e0464c}
+@keyframes flo{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+#doneBox{position:absolute;inset:0;z-index:12;display:none;place-items:center;background:rgba(236,244,251,.65);backdrop-filter:blur(6px)}
+#doneBox.on{display:grid}
+#doneBox .box{background:#fff;border-radius:24px;padding:22px 30px;text-align:center;box-shadow:var(--shadow-l);border:1px solid var(--line);position:relative;overflow:hidden}
+#doneBox .box:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--oyu) repeat-x;background-size:44px 16px}
+#doneBox .big{font-size:56px}.stars{font-size:40px;color:#f0a500;letter-spacing:4px}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+/* safe */
+.safeScene{flex:1;display:grid;place-items:center;perspective:1400px}
+.safe{position:relative;width:min(54vh,430px);aspect-ratio:1/1.05;border-radius:22px;background:linear-gradient(145deg,#6b7787,#3b4452);box-shadow:0 30px 60px rgba(20,30,50,.45),inset 0 2px 0 rgba(255,255,255,.25);padding:18px;transform-style:preserve-3d}
+.safe.shake{animation:sshk .4s}
+@keyframes sshk{25%{transform:translateX(-8px) rotate(-1deg)}75%{transform:translateX(8px) rotate(1deg)}}
+.safeIn{position:absolute;inset:18px;border-radius:12px;background:radial-gradient(circle at 50% 55%,#fff6c8,#e2b340 45%,#3a2c12 100%);display:grid;place-items:center;align-content:center;gap:10px}
+.ingot{font:900 54px var(--font);color:#6b4b0a;background:linear-gradient(145deg,#fff3b0,#e8b93c,#b8860b);padding:14px 34px;border-radius:12px;transform:perspective(300px) rotateX(25deg);box-shadow:0 0 50px #ffe58a}
+.glowtxt{font-weight:900;color:#fff;text-shadow:0 2px 8px #000}
+.door{position:absolute;inset:12px;border-radius:14px;background:linear-gradient(145deg,#8f9bab,#5b6676);box-shadow:inset 0 0 0 6px rgba(255,255,255,.12),inset 0 -10px 30px rgba(0,0,0,.3),0 10px 25px rgba(0,0,0,.3);transform-origin:left center;transition:transform 1.6s cubic-bezier(.3,.8,.3,1);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:16px}
+.door.open{transform:rotateY(-108deg)}
+.lamps{display:flex;gap:14px}.lamps i{width:22px;height:22px;border-radius:50%;background:#5a1414;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.lamps i.now{background:#f0a500;box-shadow:0 0 14px #ffd43b}.lamps i.ok{background:#2fe07a;box-shadow:0 0 16px #2fe07a}
+.dial{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d9dee5 0 30%,#3b4452 31% 36%,#c3cad4 37% 100%);box-shadow:0 8px 16px rgba(0,0,0,.35),inset 0 0 0 4px #9aa4b1;align-self:center;position:relative;transition:transform .4s}
+.dial span{position:absolute;left:50%;top:6%;width:6px;height:18%;background:#e0464c;border-radius:3px;transform:translateX(-50%)}
+.sdisp{font:800 20px var(--mono);color:#2fe07a;background:#0c1a12;border-radius:8px;padding:5px 14px;min-width:60%;text-align:center;box-shadow:inset 0 0 10px #000}
+.bolts{position:absolute;right:-6px;top:18%;bottom:18%;display:flex;flex-direction:column;justify-content:space-around}
+.bolts b{width:26px;height:16px;border-radius:4px;background:linear-gradient(#e8ecf1,#9aa4b1);transition:transform .6s}.bolts b.open{transform:translateX(-22px)}
+.handle{position:absolute;left:12px;top:50%;width:14px;height:70px;transform:translateY(-50%);border-radius:8px;background:linear-gradient(90deg,#c3cad4,#7d8896)}
+.plate{position:absolute;bottom:8px;font:700 11px var(--font);color:#d9dee5;letter-spacing:.1em}
+.ansRow{display:flex;gap:8px;align-items:center}.ansRow input{font-size:20px;font-weight:800;text-align:center}.ansRow span{font-weight:800;min-width:20px}
+.hints div{font-size:14px;background:#fff8e6;border:1px dashed #f6c76b;border-radius:10px;padding:7px 10px;margin-bottom:5px}
+/* chat */
+.chat{margin:auto;width:min(760px,92%);background:#fff;border-radius:22px;box-shadow:var(--shadow-l);border:1px solid var(--line);overflow:hidden}
+.chatHead{display:flex;align-items:center;gap:8px;padding:12px 16px;background:linear-gradient(135deg,#8a5cf6,#4c6ef5);color:#fff;font-weight:800}
+.chatHead span{font-size:12px;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:9px}.chatHead em{margin-left:auto;font-size:12.5px;font-style:normal;opacity:.9}
+.chatBody{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:280px}
+.msg{max-width:85%;padding:12px 15px;border-radius:18px;font-size:18px;line-height:1.55}
+.msg.me{align-self:flex-end;background:var(--accent2-l);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:#f4f1ff;border-bottom-left-radius:4px}
+.typing i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a5cf6;margin:0 3px;animation:floaty .8s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.sent{cursor:pointer;border-radius:6px;padding:1px 3px;transition:background .15s}.sent:hover{background:#fff1a8}
+.sent.bad{background:var(--bad-l);text-decoration:line-through wavy #e0464c}.sent.ok{background:var(--good-l)}.sent.fixed{background:#c9f2d8;font-weight:700}.sent.hint{outline:2px dashed #f08c00}
+/* periodic */
+.ptWrap{margin:auto;width:min(100%,1060px);padding:14px;box-sizing:border-box}
+.pt{display:grid;grid-template-columns:26px repeat(18,minmax(0,1fr));gap:4px}
+.pt .gh{font:800 12px var(--font);color:var(--muted);text-align:center;line-height:1.1}.pt .gh small{display:block;font-size:10px;color:#a35b00}
+.pt .ph{font:800 14px var(--font);color:var(--muted);display:grid;place-items:center}
+.cell{aspect-ratio:1;border:1px solid var(--line2);border-radius:9px;background:#fff;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px;box-shadow:0 2px 5px rgba(30,50,80,.08);transition:transform .15s}
+.cell:hover{transform:scale(1.12);border-color:var(--accent);z-index:2}
+.cell b{font-size:clamp(13px,1.4vw,22px);color:#9aa8b8}.cell small{font-size:10px;color:var(--muted);line-height:1}.cell em{font-size:9px;font-style:normal;color:var(--muted);line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.shown{background:#eef3f9}.cell.shown b{color:#5d6e86}
+.cell.found{background:linear-gradient(145deg,#2fd3a2,#0d9e98);border-color:#0a7f7a}.cell.found b,.cell.found small,.cell.found em{color:#fff}
+.cell.miss{background:var(--bad-l)}.cell.miss b{color:#b4232a}
+.cell.flip{animation:flip .5s}@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.cell.shake{animation:cshk .4s}@keyframes cshk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ptLegend{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+/* balance */
+.eqBuild{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:700 19px var(--mono);background:var(--panel2);border-radius:12px;padding:10px}
+.eqBuild b{color:var(--muted);padding:0 2px}
+.slot{min-width:34px;height:38px;border-radius:9px;border:2px dashed var(--warn);display:grid;place-items:center;cursor:pointer;background:#fff;color:#a35b00;font-weight:900;user-select:none}
+.slot i{color:#c9b18a;font-style:normal}.slot.over{background:var(--warn-l);transform:scale(1.1)}
+.tiles{display:flex;gap:6px}.tiles span{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#ffd43b,#f08c00);color:#fff;font:900 19px var(--font);display:grid;place-items:center;cursor:grab;box-shadow:0 4px 10px rgba(240,140,0,.3)}
+.atomT{border-collapse:collapse;font-size:13.5px;width:100%}.atomT td,.atomT th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:center}.atomT td:first-child{text-align:left;font-weight:800}
+.atomT i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.2);vertical-align:-1px}.atomT tr.m td{font-weight:800;color:var(--accent-d)}
+/* final */
+#finalView{flex-direction:column;align-items:center;gap:8px;position:relative;overflow:auto}
+.race{position:relative;width:100%;height:84px;flex:none;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#bfe0fb,#f4e7c6 70%,#d9c08a)}
+.race .track{position:absolute;left:0;right:0;bottom:16px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 32px)}
+.tulpar{position:absolute;bottom:14px;left:-120px;animation:gallop 6s linear infinite;display:flex;align-items:flex-end}
+.tulpar .horse{font-size:56px;display:inline-block;transform:scaleX(-1);animation:bob .35s infinite alternate}
+.tulpar .wing{position:absolute;left:30px;top:-8px;width:70px;transform-origin:90% 80%;animation:flap .35s infinite alternate}
+@keyframes gallop{to{left:calc(100% + 40px)}}@keyframes bob{to{transform:scaleX(-1) translateY(-8px) rotate(-4deg)}}@keyframes flap{to{transform:rotate(-28deg)}}
+.race .flag{position:absolute;right:20px;bottom:18px;font-size:46px}
+.finalCard{background:#fff;border-radius:24px;box-shadow:var(--shadow-l);border:1px solid var(--line);padding:12px 22px;text-align:center;width:min(760px,96%);position:relative}
+.finalCard:before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--oyu) repeat-x;background-size:44px 16px;border-radius:24px 24px 0 0}
+.medal{font-size:46px;line-height:1;margin-top:8px;animation:pop .6s both}.finalCard h1{margin:.05em 0;font-size:28px}.finalCard .lead{margin:0 0 6px}
+.fstats{display:flex;gap:10px;justify-content:center}.fstats div{background:var(--panel2);border-radius:14px;padding:6px 18px}.fstats b{font-size:22px;display:block}.fstats small{color:var(--muted);font-weight:700}
+.ftab{width:100%;border-collapse:collapse;margin:6px 0;font-size:13.5px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.ftab tbody{display:contents}.ftab tr{display:flex;justify-content:space-between;gap:6px}.ftab td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left}.ftab td.st{color:#f0a500;letter-spacing:2px}
+@media(max-width:900px){#stView{flex-direction:column}.side{width:auto}#stage{min-height:60vh}#mapView{min-height:70vh}}
 </style>
 </head>
-<body>
-<main class="wrap">
-<section class="hero" style="padding-bottom:8px">
-  <span class="kicker">Ойын · 5 деңгей · ұпай жина</span>
-  <h1>🎮 «Алюминий квесті»</h1>
-  <p class="lead">Тап → Таңда → Есепте → Жаз → ЖИ-ге жауап бер. Әр деңгейде ұпай мен жұлдыз жина!</p>
-</section>
-<div class="card">
-  <div class="levels" id="levels"></div>
-  <div class="hud2"><span class="pill">⭐ Ұпай: <b id="score">0</b></span><span class="pill b">❤️ Өмір: <b id="lives">5</b></span><span class="pill w" id="lvlName"></span></div>
-  <div class="timer"><i id="tbar" style="width:100%"></i></div>
-  <div class="stage" id="stage"></div>
-</div>
+<body data-v="map">
+<main class="screen">
+  <div class="qhud">
+    <div class="qtitle"><span class="em">🏹</span><div><h1>Алюминий батыры</h1><small>Зертхана квесті · 6 бекет · «Бәйге» мәресі</small></div></div>
+    <div class="chips"><span class="chip">⭐ <span id="hScore">0</span> <small>ұпай</small></span><span class="chip">🏅 <span id="hStars">0</span></span><span class="chip">⏱ <span id="hTime">0:00</span></span></div>
+    <button class="ib" id="hMap" title="Квест картасына оралу">🗺️ Карта</button>
+    <button class="ib" id="hSfx" title="Дыбыс эффектілері">🔊</button>
+    <button class="ib" id="hTeacher" title="Мұғалім режимі: барлық бекетті ашу">🔓 Мұғалім</button>
+    <button class="ib" id="hReset" title="Квестті басынан бастау">↺</button>
+  </div>
+
+  <section class="qv" id="mapView">
+    <svg class="land" viewBox="0 0 1200 600" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4f2"/><stop offset=".55" stop-color="#d8ecfb"/><stop offset="1" stop-color="#fdf1d4"/></linearGradient>
+        <linearGradient id="st1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d78a"/><stop offset="1" stop-color="#93bd5e"/></linearGradient>
+        <linearGradient id="st2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d39a"/><stop offset="1" stop-color="#d3b874"/></linearGradient>
+        <radialGradient id="sun"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1200" height="600" fill="url(#sky)"/>
+      <circle cx="1030" cy="90" r="90" fill="url(#sun)"/>
+      <g fill="#fff" opacity=".85"><ellipse cx="220" cy="90" rx="70" ry="18"/><ellipse cx="260" cy="78" rx="44" ry="20"/><ellipse cx="640" cy="60" rx="80" ry="16"/><ellipse cx="680" cy="50" rx="40" ry="16"/></g>
+      <path d="M0 250 L90 170 L150 215 L250 120 L330 200 L420 140 L520 225 L600 160 L700 230 L800 150 L900 215 L1000 130 L1100 205 L1200 160 L1200 300 L0 300Z" fill="#9db4d4"/>
+      <path d="M250 120 L280 148 L262 146 L250 160 L238 145 L222 147Z M800 150 L826 175 L808 173 L800 184 L790 172 L775 174Z M1000 130 L1028 158 L1010 156 L1000 168 L988 155 L972 157Z M420 140 L444 162 L430 160 L420 170 L410 160 L398 161Z" fill="#fff"/>
+      <path d="M0 290 C160 240 300 300 460 262 C620 225 760 290 920 250 C1040 222 1130 260 1200 240 L1200 600 L0 600Z" fill="url(#st2)"/>
+      <path d="M0 380 C200 330 380 400 560 360 C760 318 920 390 1200 330 L1200 600 L0 600Z" fill="url(#st1)"/>
+      <path d="M0 480 C240 440 420 520 700 470 C900 436 1060 500 1200 470 L1200 600 L0 600Z" fill="#86b351" opacity=".8"/>
+      <path d="M70 505 C160 500 200 460 250 445 S370 320 420 330 S560 430 600 420 S720 290 770 300 S890 410 930 395 S1030 260 1065 255 S1130 140 1140 128" fill="none" stroke="#c9a96b" stroke-width="30" stroke-linecap="round" opacity=".9"/>
+      <path d="M70 505 C160 500 200 460 250 445 S370 320 420 330 S560 430 600 420 S720 290 770 300 S890 410 930 395 S1030 260 1065 255 S1130 140 1140 128" fill="none" stroke="#f6e7c1" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>
+      <g transform="translate(60 455)"><rect x="-38" y="0" width="76" height="38" rx="4" fill="#f6efe0"/><path d="M-42 2 Q0 -42 42 2Z" fill="#f6efe0"/><path d="M-38 14 H38 M-38 26 H38" stroke="#c0392b" stroke-width="3"/><rect x="-9" y="12" width="18" height="26" fill="#c0392b"/><circle cx="0" cy="-26" r="5" fill="#8a5a2b"/></g>
+      <g transform="translate(560 250) scale(.55)"><rect x="-38" y="0" width="76" height="38" rx="4" fill="#f6efe0"/><path d="M-42 2 Q0 -42 42 2Z" fill="#f6efe0"/><path d="M-38 14 H38" stroke="#c0392b" stroke-width="3"/><rect x="-9" y="12" width="18" height="26" fill="#c0392b"/></g>
+      <g transform="translate(1110 470)" opacity=".9"><path d="M-12 -50 h24 v22 l22 40 a8 8 0 0 1 -7 12 h-54 a8 8 0 0 1 -7 -12 l22 -40z" fill="#e3f6ff" stroke="#4c6ef5" stroke-width="3"/><path d="M-26 6 h52 l6 12 a4 4 0 0 1 -4 6 h-56 a4 4 0 0 1 -4 -6z" fill="#7fe0c8"/></g>
+      <g fill="#6e9b3d"><circle cx="140" cy="560" r="6"/><circle cx="380" cy="545" r="5"/><circle cx="820" cy="560" r="7"/><circle cx="990" cy="540" r="5"/></g>
+    </svg>
+    <div id="mapMsg"></div>
+    <div id="nodes"></div>
+    <button id="finishFlag" title="Бәйге мәресі">🏁<small>Бәйге</small></button>
+  </section>
+
+  <section class="qv" id="stView">
+    <aside class="side">
+      <div class="sh"><span id="stIc"></span><div><b id="stName"></b><div class="dots" id="stDots"></div></div><div class="pts"><span id="stPts">0</span><small>ұпай</small></div></div>
+      <div id="panel" style="display:flex;flex-direction:column;gap:10px"></div>
+    </aside>
+    <div id="stage"><div id="c3d"></div><div class="overlay" id="overlay"></div><div id="doneBox"></div></div>
+  </section>
+
+  <section class="qv" id="finalView"></section>
 </main>
-<script type="module">
-import { mountChrome, toast } from './js/common.js';
-import { ELEMENTS } from './js/data/elements.js';
-mountChrome();
-const $ = (id) => document.getElementById(id);
-const LV = ['🔎 Тап', '✅ Таңда', '🧮 Есепте', '✍️ Жаз', '🤖 Жауап бер'];
-let lvl = -1, score = 0, lives = 5, timer, tLeft, stars = [];
-const S = $('stage');
-function drawLevels() { $('levels').innerHTML = LV.map((l, i) => `<span class="${i === lvl ? 'now' : i < lvl ? 'ok' : ''}">${i + 1}. ${l}</span>`).join(''); $('lvlName').textContent = lvl >= 0 && lvl < 5 ? LV[lvl] : 'Бастау'; }
-function addScore(n) { score += n; $('score').textContent = score; }
-function lose() { lives--; $('lives').textContent = lives; if (lives <= 0) { end(true); return true; } return false; }
-function startTimer(sec, onEnd) { clearInterval(timer); tLeft = sec; $('tbar').style.width = '100%'; timer = setInterval(() => { tLeft--; $('tbar').style.width = (tLeft / sec * 100) + '%'; if (tLeft <= 0) { clearInterval(timer); onEnd(); } }, 1000); }
-const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
-const ding = (ok) => { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = ok ? 880 : 200; o.type = ok ? 'sine' : 'square'; g.gain.setValueAtTime(0.1, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.25); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.25); } catch (e) {} };
-
-function intro() {
-  drawLevels();
-  S.innerHTML = `<div class="popin" style="text-align:center;padding:30px"><div class="big">⚗️</div><h2>Дайынсың ба, жас химик?</h2><p class="muted">Ойынды аяқтағанда атыңды жазып, рекордтар кестесіне түс!</p>
-  <input id="pname" placeholder="Атың" style="max-width:280px;margin:10px auto;display:block"><button class="btn" id="go">▶ Бастау</button><div id="lbBox" style="margin-top:24px"></div></div>`;
-  $('go').onclick = () => { window.__name = $('pname').value.trim() || 'Оқушы'; next(); };
-  showLB($('lbBox'));
-}
-function next() { lvl++; drawLevels(); [lvl1, lvl2, lvl3, lvl4, lvl5, end][lvl](); }
-function levelDone(gained, max) {
-  clearInterval(timer); const st = gained >= max * 0.85 ? 3 : gained >= max * 0.5 ? 2 : gained > 0 ? 1 : 0; stars.push(st);
-  S.innerHTML = `<div class="popin" style="text-align:center;padding:30px"><div class="big">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><h2>${LV[lvl]} деңгейі аяқталды!</h2><p>Осы деңгейде: <b>${gained}</b> / ${max} ұпай</p><button class="btn" id="nx">Келесі деңгей →</button></div>`;
-  $('nx').onclick = next;
-}
-
-// 1. ТАП — периодтық кестеден табу
-function lvl1() {
-  const tasks = [
-    { q: 'Алюминийді тап!', ok: ['Al'] },
-    { q: '13 (III)-топтың барлық элементтерін тап (кестеде көрінетіндерін).', ok: ['B', 'Al', 'Ga'] },
-    { q: 'Оқу мақсатындағы 1 (I)-топ металдарын тап.', ok: ['Li', 'Na', 'K'] },
-    { q: 'Амфотерлі гидроксид түзетін металдарды тап (кестеде 3 бар).', ok: ['Be', 'Al', 'Zn'] },
-  ];
-  let ti = 0, gained = 0; const max = tasks.length * 30;
-  const els = ELEMENTS.filter((e) => e.row <= 4);
-  function draw() {
-    const T = tasks[ti]; let found = [];
-    S.innerHTML = `<h2 class="popin">${T.q}</h2><p class="muted">Табылды: <b id="fc">0</b> / ${T.ok.length}</p><div class="mt" id="mt"></div>`;
-    for (let r = 1; r <= 4; r++) for (let c = 1; c <= 18; c++) {
-      const e = els.find((x) => x.row === r && x.col === c); const d = document.createElement('div');
-      if (!e) { d.className = 'e'; $('mt').append(d); continue; }
-      d.textContent = e.sym; d.title = e.name;
-      d.onclick = () => {
-        if (d.classList.contains('y')) return;
-        if (T.ok.includes(e.sym)) { d.classList.add('y'); found.push(e.sym); ding(1); addScore(Math.round(30 / T.ok.length)); gained += Math.round(30 / T.ok.length); $('fc').textContent = found.length; if (found.length === T.ok.length) { ti++; setTimeout(() => (ti < tasks.length ? draw() : levelDone(gained, max)), 600); } }
-        else { d.classList.add('n'); ding(0); setTimeout(() => d.classList.remove('n'), 500); if (lose()) return; }
-      };
-      $('mt').append(d);
-    }
-  }
-  startTimer(120, () => levelDone(gained, max)); draw();
-}
-
-// 2. ТАҢДА — тест
-function lvl2() {
-  const Q = shuffle([
-    { q: 'Алюминий қай затпен әрекеттеседі және сутек бөледі?', o: ['Тек HCl', 'Тек NaOH', 'HCl-мен де, NaOH-пен де', 'Тек сумен'], a: 2 },
-    { q: 'Al бөлме температурасында сумен неге әрекеттеспейді?', o: ['Белсенділігі төмен', 'Бетінде Al₂O₃ қабықшасы бар', 'Су — бейтарап зат', 'Al суда ериді'], a: 1 },
-    { q: 'AlCl₃ ерітіндісіне NaOH тамызғанда не байқалады?', o: ['Көк тұнба', 'Газ бөлінеді', 'Ақ іркілдек тұнба', 'Өзгеріс жоқ'], a: 2 },
-    { q: 'Al-ды қандай қышқыл пассивтейді?', o: ['Сұйылтылған HCl', 'Концентрлі HNO₃', 'Сұйылтылған H₂SO₄', 'Сірке қышқылы'], a: 1 },
-    { q: 'Бөлінген газ сутек екенін қалай дәлелдейміз?', o: ['Әктас суы лайланады', 'Шақпақ «шыққыл» дыбыс береді', 'Жанып тұрған шақпақ жарқырайды', 'Иісі арқылы'], a: 1 },
-    { q: 'Қазақстанда алюминий қай қалада электролизбен алынады?', o: ['Өскемен', 'Павлодар', 'Атырау', 'Шымкент'], a: 1 },
-    { q: 'Na, Mg, Al ішінде металдық қасиеті ең күшті?', o: ['Na', 'Mg', 'Al', 'Бәрі бірдей'], a: 0 },
-    { q: 'Al-дың электрондық формуласы?', o: ['1s²2s²2p⁶3s²3p¹', '1s²2s²2p⁶3s¹', '1s²2s²2p⁶3s²', '1s²2s²2p⁶3s²3p³'], a: 0 },
-  ]).slice(0, 6);
-  let qi = 0, gained = 0; const max = Q.length * 20;
-  function draw() {
-    const q = Q[qi];
-    S.innerHTML = `<p class="muted">Сұрақ ${qi + 1}/${Q.length}</p><h2 class="popin">${q.q}</h2><div class="opts">${q.o.map((o, i) => `<button data-i="${i}">${'ABCD'[i]}) ${o}</button>`).join('')}</div>`;
-    S.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
-      S.querySelectorAll('.opts button').forEach((x) => (x.disabled = true));
-      const ok = +b.dataset.i === q.a; b.classList.add(ok ? 'y' : 'n'); S.querySelectorAll('.opts button')[q.a].classList.add('y'); ding(ok);
-      if (ok) { addScore(20); gained += 20; } else if (lose()) return;
-      setTimeout(() => (++qi < Q.length ? draw() : levelDone(gained, max)), 900);
-    }));
-  }
-  startTimer(150, () => levelDone(gained, max)); draw();
-}
-
-// 3. ЕСЕПТЕ
-function lvl3() {
-  const P = [
-    { q: '5,4 г алюминий тұз қышқылында толық ерігенде қанша литр сутек (қ.ж.) бөлінеді?', a: 6.72, u: 'л', h: 'n(Al) = 5,4/27; n(H₂) = n(Al)·3/2; V = n·22,4' },
-    { q: '2,7 г алюминий NaOH ерітіндісімен әрекеттескенде қанша моль сутек бөлінеді?', a: 0.15, u: 'моль', h: '2Al → 3H₂' },
-    { q: 'Al₂O₃-тегі алюминийдің массалық үлесі (%)? (Ar: Al=27, O=16)', a: 52.94, u: '%', tol: 0.3, h: 'ω = 2·27 / 102 · 100%' },
-    { q: '13,35 г AlCl₃-тан қанша грамм Al(OH)₃ тұнбасы түзіледі? (M(AlCl₃)=133,5; M(Al(OH)₃)=78)', a: 7.8, u: 'г', h: 'n(AlCl₃) = n(Al(OH)₃)' },
-  ];
-  let pi = 0, gained = 0, tries = 0; const max = P.length * 30;
-  function draw() {
-    const p = P[pi]; tries = 0;
-    S.innerHTML = `<p class="muted">Есеп ${pi + 1}/${P.length}</p><h2 class="popin">${p.q}</h2><div style="display:flex;gap:10px;align-items:center;max-width:420px"><input id="ans" placeholder="Жауабың" inputmode="decimal"><b>${p.u}</b><button class="btn" id="ck">Тексеру</button></div><p><button class="btn sm ghost" id="hint">💡 Кеңес (−10)</button></p><div id="fb"></div>`;
-    $('hint').onclick = () => { $('fb').innerHTML = `<div class="note">${p.h}</div>`; addScore(-10); gained -= 10; };
-    const check = () => {
-      const v = parseFloat($('ans').value.replace(',', '.'));
-      if (Math.abs(v - p.a) <= (p.tol || 0.02 * p.a)) { ding(1); addScore(30); gained += 30; $('fb').innerHTML = `<div class="note ok">✅ Дұрыс! ${p.a} ${p.u}</div>`; setTimeout(() => (++pi < P.length ? draw() : levelDone(Math.max(0, gained), max)), 1000); }
-      else { ding(0); tries++; $('fb').innerHTML = `<div class="note">❌ Қате. ${tries >= 2 ? 'Дұрыс жауап: ' + p.a + ' ' + p.u : 'Тағы бір рет тексеріп көр.'}</div>`; if (lose()) return; if (tries >= 2) setTimeout(() => (++pi < P.length ? draw() : levelDone(Math.max(0, gained), max)), 1600); }
-    };
-    $('ck').onclick = check; $('ans').onkeydown = (e) => e.key === 'Enter' && check();
-  }
-  startTimer(300, () => levelDone(Math.max(0, gained), max)); draw();
-}
-
-// 4. ЖАЗ — теңдеуді теңестір
-function lvl4() {
-  const E = [
-    { p: [['Al', 2], ['HCl', 6], '→', ['AlCl₃', 2], ['H₂', 3]] },
-    { p: [['Al', 4], ['O₂', 3], '→', ['Al₂O₃', 2]] },
-    { p: [['Al', 2], ['NaOH', 2], ['H₂O', 6], '→', ['Na[Al(OH)₄]', 2], ['H₂', 3]] },
-    { p: [['AlCl₃', 1], ['NaOH', 3], '→', ['Al(OH)₃', 1], ['NaCl', 3]] },
-    { p: [['Al(OH)₃', 1], ['HCl', 3], '→', ['AlCl₃', 1], ['H₂O', 3]] },
-  ];
-  let ei = 0, gained = 0; const max = E.length * 25;
-  function draw() {
-    const e = E[ei]; let first = true;
-    S.innerHTML = `<p class="muted">Теңдеу ${ei + 1}/${E.length} — коэффициенттерді жаз (1 болса да жаз)</p><div class="eqline popin" id="eq"></div><button class="btn" id="ck">Тексеру</button><div id="fb" style="margin-top:10px"></div>`;
-    e.p.forEach((t) => { if (t === '→') { $('eq').insertAdjacentHTML('beforeend', '<span>→</span>'); first = true; return; } $('eq').insertAdjacentHTML('beforeend', `${first ? '' : '<span>+</span>'}<input data-a="${t[1]}"><span>${t[0]}</span>`); first = false; });
-    $('ck').onclick = () => {
-      let ok = true; S.querySelectorAll('#eq input').forEach((i) => { const g = +i.value === +i.dataset.a; i.style.borderColor = g ? 'var(--good)' : 'var(--bad)'; ok = ok && g; });
-      ding(ok);
-      if (ok) { addScore(25); gained += 25; $('fb').innerHTML = '<div class="note ok">✅ Теңестірілді!</div>'; setTimeout(() => (++ei < E.length ? draw() : levelDone(gained, max)), 900); }
-      else { $('fb').innerHTML = '<div class="note">❌ Атомдарды сана: сол және оң жақта әр элемент саны тең бе?</div>'; lose(); }
-    };
-  }
-  startTimer(240, () => levelDone(gained, max)); draw();
-}
-
-// 5. ЖИ-ГЕ ЖАУАП БЕР — тұжырымды бағала
-function lvl5() {
-  const A = shuffle([
-    { s: 'ЖИ: «Алюминий амфотерлі металл, сондықтан ол HCl-мен де, NaOH-пен де әрекеттеседі.»', t: true, w: 'Дұрыс — 3D зертханада екі пробиркада да H₂ бөлінді.' },
-    { s: 'ЖИ: «Al + NaOH реакциясында оттек бөлінеді.»', t: false, w: 'Сутек (H₂) бөлінеді — шақпақ «шыққыл» дыбыс береді.' },
-    { s: 'ЖИ: «Al(OH)₃ тек қышқылда ериді, сілтіде ерімейді.»', t: false, w: 'Al(OH)₃ амфотерлі: артық NaOH-та Na[Al(OH)₄] түзіп ериді.' },
-    { s: 'ЖИ: «Алюминий ыдыстың ауада тот баспауы оксид қабықшасына байланысты.»', t: true, w: 'Дұрыс — тығыз Al₂O₃ қабықшасы металды қорғайды.' },
-    { s: 'ЖИ: «Алюминий жер қыртысында ең көп таралған элемент.»', t: false, w: 'Ең көп таралған элемент — оттек, одан кейін кремний. Al — ең көп таралған МЕТАЛЛ.' },
-    { s: 'ЖИ: «Na, Mg, Al қатарында металдық қасиет кемиді.»', t: true, w: 'Дұрыс — период бойымен солдан оңға металдық қасиет әлсірейді.' },
-  ]);
-  let ai = 0, gained = 0; const max = A.length * 20;
-  function draw() {
-    const a = A[ai];
-    S.innerHTML = `<p class="muted">Тұжырым ${ai + 1}/${A.length}</p><div class="card popin" style="font-size:19px">🤖 ${a.s}</div><div class="opts"><button data-v="1">✅ ЖИ дұрыс айтты</button><button data-v="0">❌ ЖИ қателесті</button></div><div id="fb" style="margin-top:12px"></div>`;
-    S.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
-      S.querySelectorAll('.opts button').forEach((x) => (x.disabled = true));
-      const ok = (b.dataset.v === '1') === a.t; b.classList.add(ok ? 'y' : 'n'); ding(ok);
-      $('fb').innerHTML = `<div class="note ${ok ? 'ok' : ''}">${ok ? '✅' : '❌'} ${a.w}</div>`;
-      if (ok) { addScore(20); gained += 20; } else if (lose()) return;
-      setTimeout(() => (++ai < A.length ? draw() : levelDone(gained, max)), 1700);
-    }));
-  }
-  startTimer(150, () => levelDone(gained, max)); draw();
-}
-
-function end(dead) {
-  clearInterval(timer); lvl = 5; drawLevels();
-  const st = stars.reduce((a, b) => a + b, 0);
-  const lb = JSON.parse(localStorage.getItem('alumlab_lb') || '[]'); lb.push({ n: window.__name || 'Оқушы', s: score, st, d: new Date().toLocaleDateString('kk-KZ') }); lb.sort((a, b) => b.s - a.s); localStorage.setItem('alumlab_lb', JSON.stringify(lb.slice(0, 10)));
-  const title = dead ? 'Өмірің таусылды 😅' : score >= 420 ? 'Алюминий шебері! 🏆' : score >= 280 ? 'Жақсы химик! 🥈' : 'Жас зерттеуші 🥉';
-  S.innerHTML = `<div class="popin" style="text-align:center;padding:24px"><div class="big">${dead ? '💥' : '🏆'}</div><h2>${title}</h2><p style="font-size:20px">Ұпай: <b>${score}</b> · Жұлдыз: <b>${st}</b> ⭐</p>
-  <div class="note info" style="text-align:left;max-width:640px;margin:14px auto"><b>Рефлексия:</b> Қай деңгей қиын болды? ЖИ тұжырымдарын тексергенде қандай дәлел қолдандың? Енді ЖИ-ге қандай сұрақ қояр едің?</div>
-  <button class="btn" onclick="location.reload()">↺ Қайта ойнау</button><div id="lbBox" style="margin-top:20px"></div></div>`;
-  showLB($('lbBox'));
-}
-function showLB(el) {
-  const lb = JSON.parse(localStorage.getItem('alumlab_lb') || '[]'); if (!lb.length) return;
-  el.innerHTML = `<h3>🏅 Рекордтар (осы компьютерде)</h3><table class="t lb" style="max-width:520px;margin:0 auto"><tr><th>#</th><th>Аты</th><th>Ұпай</th><th>⭐</th></tr>${lb.map((r, i) => `<tr><td>${i + 1}</td><td>${r.n.replace(/</g, '')}</td><td>${r.s}</td><td>${r.st}</td></tr>`).join('')}</table>`;
-}
-intro();
-</script>
+<script type="module" src="js/game/main.js"></script>
 </body>
 </html>

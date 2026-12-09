@@ -6,32 +6,42 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
 .sent{cursor:pointer;border-radius:6px;padding:1px 3px;transition:background .15s}
-.sent:hover{background:rgba(122,162,255,.18)}
-.sent.mark{background:rgba(255,180,84,.28);outline:1px solid var(--warn)}
-.sent.right{background:rgba(94,224,138,.25);outline:1px solid var(--good)}
-.sent.wrong{background:rgba(255,107,107,.25);outline:1px solid var(--bad)}
+.sent:hover{background:var(--accent2-l)}
+.sent.mark{background:#ffe7b8;outline:1px solid var(--warn)}
+.sent.right{background:var(--good-l);outline:1px solid var(--good)}
+.sent.wrong{background:var(--bad-l);outline:1px solid var(--bad)}
 .sent.missed{outline:2px dashed var(--bad)}
-.aitext{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.9}
+.aitext{background:#f7f9fd;border:1px solid var(--line);border-radius:14px;padding:12px 16px;line-height:1.85;font-size:15.5px}
 .bot{display:flex;gap:10px;align-items:flex-start}
 .bot .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px;flex:none}
-.chat{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.chat{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
 .msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:15px}
-.msg.u{align-self:flex-end;background:var(--accent2);color:#0a1430;border-bottom-right-radius:4px}
-.msg.a{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.u{align-self:flex-end;background:var(--accent2);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:#f3f6fb;border:1px solid var(--line);border-bottom-left-radius:4px}
 .pcard{position:relative}
-.pcard pre{white-space:pre-wrap;font:14px/1.5 "SF Mono",Menlo,monospace;background:rgba(0,0,0,.3);padding:12px;border-radius:10px;border:1px solid var(--line);margin:8px 0}
-.meter{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.pcard pre{white-space:pre-wrap;font:14px/1.5 "SF Mono",Menlo,monospace;background:#f4f7fb;padding:12px;border-radius:10px;border:1px solid var(--line);margin:8px 0}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));transition:width .3s}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cmp{grid-template-columns:1fr}}
 .cmp .card.sel{border-color:var(--accent)}
+body.app>main.aim{gap:10px}
+.aihead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.aihead h1{margin:0;font-size:clamp(20px,1.8vw,28px)}
+.aihead p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+main.aim>section[data-p]{flex:1;min-height:0;overflow:auto;animation:fadeUp .4s both}
+main.aim>section[data-p][hidden]{display:none}
+main.aim .grid.g2{height:100%}
+main.aim .card{overflow:auto}
+section[data-p=chat] .card:first-child{display:flex;flex-direction:column;min-height:0}
+textarea{min-height:64px}
 </style>
 </head>
 <body>
-<main class="wrap">
-<section class="hero">
-  <span class="kicker">Жасанды интеллект · сыни ойлау · академиялық адалдық</span>
-  <h1>ЖИ — көмекші, бірақ шешімді сен шығарасың</h1>
-  <p class="lead">Мұнда ЖИ дайын жауап бермейді. Сен оның жауабын <b>тексересің, салыстырасың, қатесін табасың</b> және өз тәжірибеңмен <b>дәлелдейсің</b>.</p>
+<main class="aim">
+<section class="aihead">
+  <div><span class="kicker">ЖИ · сыни ойлау · академиялық адалдық</span>
+  <h1>🤖 ЖИ — көмекші, бірақ шешімді сен шығарасың</h1>
+  <p>ЖИ жауабын <b>тексер, салыстыр, қатесін тап</b> және өз тәжірибеңмен <b>дәлелде</b>.</p></div>
   <div class="tabs" id="tabs">
     <button data-t="err" class="on">🔍 ЖИ қатесін тап</button>
     <button data-t="cmp">⚖️ Екі жауапты салыстыр</button>
@@ -106,7 +116,7 @@
 <section data-p="chat" hidden>
   <div class="grid g2">
     <div class="card">
-      <div class="bot"><div class="av">🤖</div><div><b>ЖИ-кеңесші «Алюмин»</b><div class="muted" style="font-size:13px" id="chatMode"></div></div></div>
+      <div class="bot"><div class="av">🤖</div><div><b>ЖИ-кеңесші «Алина»</b><div class="muted" style="font-size:13px" id="chatMode"></div></div></div>
       <div class="chat" id="chat"></div>
       <div style="display:flex;gap:8px"><input id="chatIn" placeholder="Сұрағыңды жаз…"><button class="btn" id="chatSend">➤</button></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="chips"></div>
@@ -149,11 +159,13 @@
 
 <script type="module">
 import { mountChrome, toast } from './js/common.js';
+import { mountGuide } from './js/guide.js';
 import { ERR_TEXTS, COMPARE, PROMPTS, KB, SYSTEM_PROMPT } from './js/data/ai-content.js';
 mountChrome();
 
 // табтар
-const show = (t) => { document.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t)); document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); };
+let guide = null, quiet = false;
+const show = (t) => { document.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t)); document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); if (guide && !quiet) guide.playGroup(t); };
 document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => show(b.dataset.t)));
 if (location.hash) show(location.hash.slice(1));
 
@@ -255,7 +267,7 @@ async function ask(q) {
 document.getElementById('chatSend').onclick = () => { const i = document.getElementById('chatIn'); ask(i.value); i.value = ''; };
 document.getElementById('chatIn').onkeydown = (e) => e.key === 'Enter' && document.getElementById('chatSend').click();
 ['Неге Al сілтімен әрекеттеседі?', 'Al суда неге ерімейді?', 'Амфотерлік деген не?', 'Сутекті қалай дәлелдеймін?', 'Al қалай өндіріледі?'].forEach((t) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.textContent = t; b.onclick = () => ask(t); document.getElementById('chips').append(b); });
-bubble('Сәлем! Мен — «Алюмин», химиядан ЖИ-кеңесшімін. Мен дайын жауап бермеймін, бірақ ойлауыңа көмектесемін. Алюминий туралы не білгің келеді?', 'a');
+bubble('Сәлем! Мен — Алина, химиядан ЖИ-кеңесшімін. Мен дайын жауап бермеймін, бірақ ойлауыңа көмектесемін. Алюминий туралы не білгің келеді?', 'a');
 
 // ---------- 5. Кітапхана ----------
 document.getElementById('lib').innerHTML = PROMPTS.map((p, i) => `<div class="card pcard"><span class="pill ${p.who === 'Мұғалімге' ? 'w' : ''}">${p.who}</span><span class="pill b">${p.skill}</span><h3 style="margin-top:8px">${p.t}</h3><pre>${p.p}</pre><button class="btn sm" data-i="${i}">📋 Көшіру</button></div>`).join('');
@@ -265,6 +277,10 @@ document.querySelectorAll('#lib button').forEach((b) => (b.onclick = async () =>
 const CHK = ['Теңдеудегі атомдар саны екі жақта тең бе?', 'Тұжырым менің тәжірибедегі бақылауыммен сәйкес пе?', 'Оқулықпен / Менделеев кестесімен салыстырдым ба?', 'Заттардың атаулары мен формулалары дұрыс па?', 'Сандар мен бірліктер (г, л, моль) дұрыс па?', 'ЖИ «сенімді» айтқан, бірақ дәлелсіз фактілер бар ма?', 'Басқа ЖИ-ден немесе басқаша промптпен сұрап, салыстырдым ба?'];
 document.getElementById('chk').innerHTML = CHK.map((c) => `<label style="display:flex;gap:8px;padding:5px 0;color:var(--text)"><input type="checkbox" style="width:auto">${c}</label>`).join('');
 document.querySelectorAll('#chk input').forEach((c) => (c.onchange = () => { const n = document.querySelectorAll('#chk input:checked').length; document.getElementById('chkRes').textContent = n === CHK.length ? '✅ ЖИ жауабы толық тексерілді — енді оған сенуге болады (немесе қатесін дәлелдедің).' : `${n}/${CHK.length} тексерілді`; }));
+
+guide = await mountGuide({ page: 'ai', auto: false });
+['err', 'cmp', 'pb', 'chat', 'lib', 'eth'].forEach((t) => guide.on(t + '0', () => { quiet = true; show(t); quiet = false; }));
+if (localStorage.getItem('alumlab.guide') !== 'off') setTimeout(() => guide.play(), 500);
 </script>
 </body>
 </html>
