@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЖИ + сыни ойлау — AlumLab 3D</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.sent{cursor:pointer;border-radius:6px;padding:1px 3px;transition:background .15s}
+.sent:hover{background:rgba(122,162,255,.18)}
+.sent.mark{background:rgba(255,180,84,.28);outline:1px solid var(--warn)}
+.sent.right{background:rgba(94,224,138,.25);outline:1px solid var(--good)}
+.sent.wrong{background:rgba(255,107,107,.25);outline:1px solid var(--bad)}
+.sent.missed{outline:2px dashed var(--bad)}
+.aitext{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.9}
+.bot{display:flex;gap:10px;align-items:flex-start}
+.bot .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px;flex:none}
+.chat{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--accent2);color:#0a1430;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-left-radius:4px}
+.pcard{position:relative}
+.pcard pre{white-space:pre-wrap;font:14px/1.5 "SF Mono",Menlo,monospace;background:rgba(0,0,0,.3);padding:12px;border-radius:10px;border:1px solid var(--line);margin:8px 0}
+.meter{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));transition:width .3s}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+.cmp .card.sel{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+  <span class="kicker">Жасанды интеллект · сыни ойлау · академиялық адалдық</span>
+  <h1>ЖИ — көмекші, бірақ шешімді сен шығарасың</h1>
+  <p class="lead">Мұнда ЖИ дайын жауап бермейді. Сен оның жауабын <b>тексересің, салыстырасың, қатесін табасың</b> және өз тәжірибеңмен <b>дәлелдейсің</b>.</p>
+  <div class="tabs" id="tabs">
+    <button data-t="err" class="on">🔍 ЖИ қатесін тап</button>
+    <button data-t="cmp">⚖️ Екі жауапты салыстыр</button>
+    <button data-t="pb">🧩 Промпт құрастырушы</button>
+    <button data-t="chat">💬 ЖИ-кеңесші</button>
+    <button data-t="lib">📚 Промпттар кітапханасы</button>
+    <button data-t="eth">🛡️ Этика және тексеру</button>
+  </div>
+</section>
+
+<!-- 1. ЖИ қатесін тап -->
+<section data-p="err">
+  <div class="grid g2">
+    <div class="card">
+      <div class="bot"><div class="av">🤖</div><div><b>ЖИ-дің жауабы</b><div class="muted" style="font-size:13px" id="errQ"></div></div></div>
+      <div class="aitext" id="errText" style="margin-top:12px"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="errCheck">Тексеру</button><button class="btn ghost" id="errNext">Келесі мәтін →</button>
+        <span class="pill b" id="errCount"></span><span class="score" id="errScore" style="font-size:22px;font-weight:900;color:var(--accent)"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Нұсқаулық</h3>
+      <ol><li>ЖИ жауабын мұқият оқы.</li><li>Қате деп ойлаған <b>сөйлемді бас</b> (сарғаяды).</li><li>Әр белгілеген қатеңе себеп жаз — неге қате? Қандай дәлел бар (тәжірибе, теңдеу, кесте)?</li><li>«Тексеру» бас.</li></ol>
+      <label>Менің дәлелім:</label><textarea id="errWhy" placeholder="Мысалы: «Al сілтімен әрекеттеспейді» деген қате, себебі 2-пробиркада NaOH-та көпіршік бөлінді: 2Al + 2NaOH + 6H₂O → …"></textarea>
+      <div id="errFb" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Салыстыру -->
+<section data-p="cmp" hidden>
+  <div class="card"><h3 id="cmpQ"></h3><p class="muted">Екі түрлі ЖИ жауап берді. Қайсысы ғылыми тұрғыдан дәлірек? Таңда да, критерий бойынша дәлелде.</p></div>
+  <div class="cmp" id="cmpBox" style="margin-top:14px"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Бағалау критерийлері (әр жауапқа)</h3>
+    <div id="cmpCrit"></div>
+    <label>Таңдауымның дәлелі:</label><textarea id="cmpWhy"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="cmpCheck">Тексеру</button><button class="btn ghost" id="cmpNext">Келесі →</button></div>
+    <div id="cmpFb" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- 3. Промпт құрастырушы -->
+<section data-p="pb" hidden>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Жақсы промпт = рөл + мақсат + контекст + шектеу + формат</h3>
+      <label>1. ЖИ-дің рөлі</label><select id="pRole"><option value="">— таңда —</option><option>Сен 9-сынып оқушысына химияны түсіндіретін мұғалімсің</option><option>Сен менің зертханалық есебімді тексеретін рецензентсің</option><option>Сен Сократ әдісімен сұрақ қоятын тәлімгерсің</option></select>
+      <label>2. Мақсат (не керек?)</label><select id="pGoal"><option value="">— таңда —</option><option>алюминийдің NaOH ерітіндісімен әрекеттесуін түсінуге көмектес</option><option>менің реакция теңдеулерімдегі қателерді тап</option><option>Al(OH)₃ амфотерлігін дәлелдейтін тәжірибе жоспарын тексер</option><option>1, 2, 13-топ металдарының белсенділігін салыстыруға сұрақтар бер</option></select>
+      <label>3. Контекст (менің бақылауым)</label><textarea id="pCtx" placeholder="Мысалы: Мен 3D зертханада Al түйіршігін NaOH-қа салдым, 2 секундтан кейін көпіршік шықты, шақпақ «шыққыл» дыбыс берді."></textarea>
+      <label>4. Шектеу</label>
+      <div class="plan">
+        <label style="display:flex;gap:8px;color:var(--text)"><input type="checkbox" class="pLim" style="width:auto" value="Дайын жауапты бірден айтпа, алдымен маған жетелеуші сұрақтар қой.">Дайын жауап берме, сұрақ қой</label>
+        <label style="display:flex;gap:8px;color:var(--text)"><input type="checkbox" class="pLim" style="width:auto" value="Әр тұжырымыңа теңдеу немесе дереккөз келтір.">Әр тұжырымға дәлел/теңдеу</label>
+        <label style="display:flex;gap:8px;color:var(--text)"><input type="checkbox" class="pLim" style="width:auto" value="Қазақ тілінде, 9-сынып деңгейінде жаз.">Қазақша, 9-сынып деңгейі</label>
+        <label style="display:flex;gap:8px;color:var(--text)"><input type="checkbox" class="pLim" style="width:auto" value="Сенімсіз болсаң, «білмеймін» деп айт.">Сенімсіз болса — айтсын</label>
+      </div>
+      <label>5. Формат</label><select id="pFmt"><option value="">— таңда —</option><option>Жауапты 3 қадамнан тұратын тізім етіп бер.</option><option>Жауапты кесте түрінде бер: реагент | бақылау | теңдеу.</option><option>Соңында мені тексеретін 2 сұрақ қой.</option></select>
+    </div>
+    <div class="card pcard">
+      <h3>Сенің промптың</h3>
+      <div class="meter"><i id="pMeter" style="width:0"></i></div><p class="muted" id="pMeterT" style="font-size:13px"></p>
+      <pre id="pOut">Сол жақтан бөліктерін таңда…</pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pCopy">📋 Көшіру</button><button class="btn blue" id="pSend">💬 ЖИ-кеңесшіге жіберу</button><a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="btn ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini ↗</a><a class="btn ghost" href="https://claude.ai/" target="_blank" rel="noopener">Claude ↗</a></div>
+      <div class="note info" style="margin-top:14px">Сыни ойлау: ЖИ жауап бергеннен кейін <b>«Тексеру чек-парағын»</b> (Этика бөлімі) қолдан. Промптыңды өзгертсең, жауап қалай өзгереді? Неге?</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Чат -->
+<section data-p="chat" hidden>
+  <div class="grid g2">
+    <div class="card">
+      <div class="bot"><div class="av">🤖</div><div><b>ЖИ-кеңесші «Алюмин»</b><div class="muted" style="font-size:13px" id="chatMode"></div></div></div>
+      <div class="chat" id="chat"></div>
+      <div style="display:flex;gap:8px"><input id="chatIn" placeholder="Сұрағыңды жаз…"><button class="btn" id="chatSend">➤</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="chips"></div>
+    </div>
+    <div class="card">
+      <h3>Қалай жұмыс істейді?</h3>
+      <p><b>Кірістірілген режим (интернетсіз):</b> кеңесші тақырып бойынша дайын білім базасынан Сократ әдісімен жауап береді. Кейбір жауаптарында <b>әдейі қате</b> болуы мүмкін — оны табу сенің міндетің! Ондай жауаптың астында «🔍 Қате бар ма?» белгісі тұрады.</p>
+      <p><b>Толық ЖИ режимі (міндетті емес):</b> мұғалім Anthropic API кілтін енгізсе, кеңесші Claude моделі арқылы жауап береді. Кілт тек осы браузерде сақталады, сайтқа жүктелмейді.</p>
+      <details><summary>⚙️ Мұғалімге: API кілтін баптау</summary>
+        <label>Anthropic API кілті</label><input id="apiKey" type="password" placeholder="sk-ant-…">
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="saveKey">Сақтау</button><button class="btn sm ghost" id="delKey">Өшіру</button></div>
+        <p class="muted" style="font-size:12.5px">Кілт браузердің localStorage-інде ғана сақталады. Сұраулар тікелей api.anthropic.com-ға жіберіледі. Сыныпта ортақ компьютерде қолдансаңыз, сабақтан кейін «Өшіру» басыңыз.</p>
+      </details>
+      <div class="note"><b>Ереже:</b> ЖИ сенің орныңа тапсырма орындамайды. Ол тек жетелейді. Соңғы жауапты, теңдеуді, қорытындыны <b>өзің</b> жазасың.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Кітапхана -->
+<section data-p="lib" hidden><div class="grid g2" id="lib"></div></section>
+
+<!-- 6. Этика -->
+<section data-p="eth" hidden>
+  <div class="grid g2">
+    <div class="card"><h3>✅ ЖИ жауабын тексеру чек-парағы</h3><div id="chk"></div><p class="muted" id="chkRes"></p></div>
+    <div class="card"><h3>🛡️ ЖИ-ді жауапты, этикалық, қауіпсіз пайдалану</h3>
+      <ul>
+        <li><b>Академиялық адалдық:</b> ЖИ көмегін жасырма — есебіңде «ЖИ-ден не сұрадым, нені өзім тексердім» деп көрсет.</li>
+        <li><b>ЖИ қателеседі («галлюцинация»):</b> ол сенімді үнмен қате айтуы мүмкін. Әр фактіні оқулықпен, тәжірибемен немесе кестемен тексер.</li>
+        <li><b>Жеке деректер:</b> ЖИ-ге аты-жөніңді, мекенжайыңды, фотоңды жіберме.</li>
+        <li><b>Қауіпсіздік:</b> ЖИ ұсынған тәжірибені мұғалімнің рұқсатынсыз шын зертханада қайталама.</li>
+        <li><b>Өз ойың бірінші:</b> алдымен өзің болжа, сосын ЖИ-ден сұра — салыстыр.</li>
+      </ul>
+      <h3>Менің ЖИ-мен жұмыс есебім</h3>
+      <table class="t"><tr><th>ЖИ-ден не сұрадым?</th><th>Не алдым?</th><th>Нені өзім тексердім / түзеттім?</th></tr><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr><tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr></table>
+    </div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import { mountChrome, toast } from './js/common.js';
+import { ERR_TEXTS, COMPARE, PROMPTS, KB, SYSTEM_PROMPT } from './js/data/ai-content.js';
+mountChrome();
+
+// табтар
+const show = (t) => { document.querySelectorAll('[data-p]').forEach((s) => (s.hidden = s.dataset.p !== t)); document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); };
+document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => show(b.dataset.t)));
+if (location.hash) show(location.hash.slice(1));
+
+// ---------- 1. ЖИ қатесін тап ----------
+let ei = 0, total = 0, got = 0;
+function loadErr() {
+  const T = ERR_TEXTS[ei % ERR_TEXTS.length];
+  document.getElementById('errQ').textContent = 'Сұрақ: ' + T.q;
+  document.getElementById('errText').innerHTML = T.s.map(([txt], i) => `<span class="sent" data-i="${i}">${txt}</span> `).join('');
+  document.getElementById('errCount').textContent = `Мәтінде ${T.s.filter((x) => x[1]).length} қате бар`;
+  document.getElementById('errFb').innerHTML = ''; document.getElementById('errWhy').value = '';
+  document.querySelectorAll('#errText .sent').forEach((s) => (s.onclick = () => s.classList.toggle('mark')));
+}
+document.getElementById('errCheck').onclick = () => {
+  const T = ERR_TEXTS[ei % ERR_TEXTS.length]; let ok = 0, bad = 0, fb = [];
+  document.querySelectorAll('#errText .sent').forEach((s) => {
+    const [, wrong, why] = T.s[s.dataset.i]; const m = s.classList.contains('mark'); s.classList.remove('mark');
+    if (m && wrong) { s.classList.add('right'); ok++; fb.push(`✅ <b>Дұрыс таптың:</b> ${why}`); }
+    else if (m && !wrong) { s.classList.add('wrong'); bad++; fb.push(`❌ «${T.s[s.dataset.i][0]}» — бұл сөйлем дұрыс.`); }
+    else if (!m && wrong) { s.classList.add('missed'); fb.push(`⚠️ <b>Байқамай қалдың:</b> ${why}`); }
+  });
+  const n = T.s.filter((x) => x[1]).length; total += n; got += Math.max(0, ok - bad);
+  document.getElementById('errScore').textContent = `${ok}/${n}`;
+  const why = document.getElementById('errWhy').value.trim();
+  fb.push(why.length > 30 ? '📝 Дәлеліңді жаздың — жарайсың! Мұғалім оны бағалайды.' : '📝 Дәлеліңді жазуды ұмытпа — қатені табу жеткіліксіз, <b>неге қате</b> екенін дәлелде.');
+  document.getElementById('errFb').innerHTML = fb.map((x) => `<div class="entry">${x}</div>`).join('');
+};
+document.getElementById('errNext').onclick = () => { ei++; loadErr(); };
+loadErr();
+
+// ---------- 2. Салыстыру ----------
+let ci = 0, pick = null;
+const CRIT = ['Ғылыми дұрыстығы', 'Теңдеулер дұрыс теңестірілген', 'Бақылаумен сәйкес', 'Түсінікті, толық'];
+function loadCmp() {
+  const C = COMPARE[ci % COMPARE.length]; pick = null;
+  document.getElementById('cmpQ').textContent = 'Сұрақ: ' + C.q;
+  document.getElementById('cmpBox').innerHTML = ['A', 'B'].map((k, i) => `<div class="card" data-k="${i}" style="cursor:pointer"><div class="bot"><div class="av">${i ? '🟣' : '🔵'}</div><b>ЖИ «${k}» жауабы</b></div><div class="aitext" style="margin-top:10px">${C.a[i]}</div></div>`).join('');
+  document.querySelectorAll('#cmpBox .card').forEach((c) => (c.onclick = () => { pick = +c.dataset.k; document.querySelectorAll('#cmpBox .card').forEach((x) => x.classList.toggle('sel', x === c)); }));
+  document.getElementById('cmpCrit').innerHTML = `<table class="t"><tr><th>Критерий</th><th>A</th><th>B</th></tr>${CRIT.map((c) => `<tr><td>${c}</td><td><input type="checkbox" style="width:auto"></td><td><input type="checkbox" style="width:auto"></td></tr>`).join('')}</table>`;
+  document.getElementById('cmpFb').innerHTML = ''; document.getElementById('cmpWhy').value = '';
+}
+document.getElementById('cmpCheck').onclick = () => {
+  const C = COMPARE[ci % COMPARE.length];
+  if (pick === null) return toast('Алдымен бір жауапты таңда');
+  document.getElementById('cmpFb').innerHTML = `<div class="note ${pick === C.best ? 'ok' : ''}">${pick === C.best ? '✅ Дұрыс таңдадың!' : '❌ Басқа жауап дәлірек.'} ${C.why}</div>`;
+};
+document.getElementById('cmpNext').onclick = () => { ci++; loadCmp(); };
+loadCmp();
+
+// ---------- 3. Промпт құрастырушы ----------
+const pIds = ['pRole', 'pGoal', 'pCtx', 'pFmt'];
+const [pRole, pGoal, pCtx, pFmt] = pIds.map((i) => document.getElementById(i));
+function buildPrompt() {
+  const r = pRole.value, g = pGoal.value, c = pCtx.value.trim(), f = pFmt.value;
+  const lim = [...document.querySelectorAll('.pLim:checked')].map((x) => x.value);
+  const parts = [r && r + '.', g && 'Мақсатым: ' + g + '.', c && 'Менің бақылауым: ' + c, lim.join(' '), f].filter(Boolean);
+  const score = (r ? 20 : 0) + (g ? 25 : 0) + (c.length > 20 ? 25 : c ? 10 : 0) + Math.min(20, lim.length * 7) + (f ? 10 : 0);
+  document.getElementById('pOut').textContent = parts.length ? parts.join('\n') : 'Сол жақтан бөліктерін таңда…';
+  document.getElementById('pMeter').style.width = score + '%';
+  document.getElementById('pMeterT').textContent = `Промпт сапасы: ${score}/100 — ` + (score >= 85 ? 'өте жақсы, нақты әрі сыни!' : score >= 55 ? 'жақсы, бірақ контекст пен шектеуді толықтыр' : 'әлсіз: ЖИ сенің не қалайтыныңды түсінбейді');
+  return parts.join('\n');
+}
+[...pIds.map((i) => document.getElementById(i)), ...document.querySelectorAll('.pLim')].forEach((e) => (e.oninput = e.onchange = buildPrompt));
+document.getElementById('pCopy').onclick = async () => { await navigator.clipboard.writeText(buildPrompt()); toast('Промпт көшірілді'); };
+document.getElementById('pSend').onclick = () => { const p = buildPrompt(); if (!p) return; show('chat'); ask(p); };
+
+// ---------- 4. Чат ----------
+const chat = document.getElementById('chat'); const hist = [];
+const keyEl = document.getElementById('apiKey');
+keyEl.value = localStorage.getItem('alumlab_key') || '';
+const modeTxt = () => (document.getElementById('chatMode').textContent = localStorage.getItem('alumlab_key') ? 'Толық ЖИ режимі (Claude)' : 'Кірістірілген режим (интернетсіз)');
+modeTxt();
+document.getElementById('saveKey').onclick = () => { localStorage.setItem('alumlab_key', keyEl.value.trim()); modeTxt(); toast('Кілт осы браузерде сақталды'); };
+document.getElementById('delKey').onclick = () => { localStorage.removeItem('alumlab_key'); keyEl.value = ''; modeTxt(); toast('Кілт өшірілді'); };
+function bubble(t, who, flag) { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = t; if (flag) { const f = document.createElement('div'); f.style.cssText = 'margin-top:8px;font-size:13px;color:var(--warn)'; f.textContent = '🔍 Қате бар ма? Тексер!'; d.append(f); } chat.append(d); chat.scrollTop = 1e9; return d; }
+function offline(q) {
+  const s = q.toLowerCase();
+  let best = null, bs = 0;
+  KB.forEach((k) => { const sc = k.keys.reduce((a, w) => a + (s.includes(w) ? 1 : 0), 0); if (sc > bs) { bs = sc; best = k; } });
+  return best ? best : { a: 'Жақсы сұрақ! Алдымен өзің болжап көрші: бұл сұрақ алюминийдің қандай қасиетіне байланысты — металдық па, амфотерлік пе, әлде оксид қабықшасына ма? Ойыңды жаз, сосын бірге тексереміз. (Кеңес: «HCl», «NaOH», «амфотер», «оксид», «сутек», «электролиз», «боксит» сөздерін қолданып сұра.)' };
+}
+async function ask(q) {
+  if (!q.trim()) return; bubble(q, 'u'); hist.push({ role: 'user', content: q });
+  const key = localStorage.getItem('alumlab_key');
+  if (!key) { const r = offline(q); setTimeout(() => { bubble(r.a, 'a', r.err); hist.push({ role: 'assistant', content: r.a }); }, 450); return; }
+  const wait = bubble('…', 'a');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 4000, output_config: { effort: 'low' }, system: SYSTEM_PROMPT, messages: hist.slice(-12) }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error?.message || res.status);
+    const text = j.stop_reason === 'refusal' ? 'Кешір, бұл сұраққа жауап бере алмаймын. Сұрағыңды басқаша қойып көр.' : (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+    wait.textContent = text; hist.push({ role: 'assistant', content: text });
+  } catch (e) { wait.textContent = 'Байланыс қатесі: ' + e.message + '. Кірістірілген режимге ауысу үшін кілтті өшіріңіз.'; hist.pop(); }
+}
+document.getElementById('chatSend').onclick = () => { const i = document.getElementById('chatIn'); ask(i.value); i.value = ''; };
+document.getElementById('chatIn').onkeydown = (e) => e.key === 'Enter' && document.getElementById('chatSend').click();
+['Неге Al сілтімен әрекеттеседі?', 'Al суда неге ерімейді?', 'Амфотерлік деген не?', 'Сутекті қалай дәлелдеймін?', 'Al қалай өндіріледі?'].forEach((t) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.textContent = t; b.onclick = () => ask(t); document.getElementById('chips').append(b); });
+bubble('Сәлем! Мен — «Алюмин», химиядан ЖИ-кеңесшімін. Мен дайын жауап бермеймін, бірақ ойлауыңа көмектесемін. Алюминий туралы не білгің келеді?', 'a');
+
+// ---------- 5. Кітапхана ----------
+document.getElementById('lib').innerHTML = PROMPTS.map((p, i) => `<div class="card pcard"><span class="pill ${p.who === 'Мұғалімге' ? 'w' : ''}">${p.who}</span><span class="pill b">${p.skill}</span><h3 style="margin-top:8px">${p.t}</h3><pre>${p.p}</pre><button class="btn sm" data-i="${i}">📋 Көшіру</button></div>`).join('');
+document.querySelectorAll('#lib button').forEach((b) => (b.onclick = async () => { await navigator.clipboard.writeText(PROMPTS[b.dataset.i].p); toast('Көшірілді'); }));
+
+// ---------- 6. Чек-парақ ----------
+const CHK = ['Теңдеудегі атомдар саны екі жақта тең бе?', 'Тұжырым менің тәжірибедегі бақылауыммен сәйкес пе?', 'Оқулықпен / Менделеев кестесімен салыстырдым ба?', 'Заттардың атаулары мен формулалары дұрыс па?', 'Сандар мен бірліктер (г, л, моль) дұрыс па?', 'ЖИ «сенімді» айтқан, бірақ дәлелсіз фактілер бар ма?', 'Басқа ЖИ-ден немесе басқаша промптпен сұрап, салыстырдым ба?'];
+document.getElementById('chk').innerHTML = CHK.map((c) => `<label style="display:flex;gap:8px;padding:5px 0;color:var(--text)"><input type="checkbox" style="width:auto">${c}</label>`).join('');
+document.querySelectorAll('#chk input').forEach((c) => (c.onchange = () => { const n = document.querySelectorAll('#chk input:checked').length; document.getElementById('chkRes').textContent = n === CHK.length ? '✅ ЖИ жауабы толық тексерілді — енді оған сенуге болады (немесе қатесін дәлелдедің).' : `${n}/${CHK.length} тексерілді`; }));
+</script>
+</body>
+</html>

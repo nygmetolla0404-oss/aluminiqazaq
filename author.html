@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Автор — Азен Мақпал Азенқызы</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.ag{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.ag{grid-template-columns:1fr}}
+.photo{border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.photo img{width:100%;display:block}
+.photo .tag{position:absolute;left:14px;bottom:14px;background:rgba(10,16,30,.8);backdrop-filter:blur(6px);padding:8px 14px;border-radius:12px;font-weight:700}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:16px}
+.kv2 b{color:var(--muted);font-weight:600}
+.quote{font-size:20px;line-height:1.5;border-left:4px solid var(--accent);padding:6px 18px;margin:18px 0;color:#dfe8f5}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero ag">
+  <div class="photo"><img src="assets/author.jpg" alt="Азен Мақпал Азенқызы"><span class="tag">🧪 Химия мұғалімі</span></div>
+  <div>
+    <span class="kicker">Әзірлеменің авторы</span>
+    <h1>Азен Мақпал Азенқызы</h1>
+    <div class="kv2">
+      <b>Лауазымы</b><span>Химия пәні мұғалімі</span>
+      <b>Жұмыс орны</b><span>«Бозанбай орта мектебі» КММ</span>
+      <b>Өңір</b><span>Шығыс Қазақстан облысы</span>
+      <b>Оқытатын пәні</b><span>Химия</span>
+      <b>Байқау</b><span>«Жасанды интеллектпен жұмыс істеу барысында білім алушылардың сыни ойлауын дамытуға арналған үздік тапсырмалар әзірлемесі» облыстық байқауы</span>
+      <b>Бағыты</b><span>Жаратылыстану</span>
+    </div>
+    <p class="quote">«ЖИ оқушының орнына ойламауы керек — ол оқушыны ойлауға итермелеуі керек. Сондықтан менің тапсырмаларымда оқушы ЖИ-ден жауап алып қана қоймай, оны өз тәжірибесімен тексеріп, қатесін тауып, дәлелдейді.»</p>
+  </div>
+</section>
+
+<section class="grid g3">
+  <div class="card"><div class="ic">🎯</div><h3>Әзірлеменің идеясы</h3><p class="muted">№9 зертханалық тәжірибені (Al + қышқыл/сілті) 3D виртуал зертханада жоспарлау мен жүргізуді ЖИ жауаптарын сыни тексерумен біріктіру. Оқушы ЖИ-ді «сарапшы» емес, «тексерілетін дереккөз» ретінде қарастырады.</p></div>
+  <div class="card"><div class="ic">🧠</div><h3>Сыни ойлау компоненттері</h3><p class="muted">Болжау, талдау, салыстыру, бағалау, дәлелдеу, рефлексия — әр компонент нақты тапсырмамен қамтылған (әдістеме бөлімін қараңыз).</p></div>
+  <div class="card"><div class="ic">🌍</div><h3>Өңірлік компонент</h3><p class="muted">Қазақстан картасында алюминий өндірісі (Қостанай → Павлодар) мен біздің облыстағы (Өскемен) түсті металлургия көрсетілген — 2 (II)-топ металы магний дәл біздің облыста алынады.</p></div>
+</section>
+
+<section class="card">
+  <h2>Авторлық мәлімдеме және академиялық адалдық</h2>
+  <p>Әзірлеменің әдістемелік идеясы, тақырыбы, оқу мақсаты, сабақ құрылымы және тапсырмалардың мазмұны авторға тиесілі. Платформаның бағдарламалық бөлігін (сайт коды, 3D модельдер, ойын) жасау барысында автор жасанды интеллект құралын (Claude, Anthropic) көмекші ретінде пайдаланды. Барлық химиялық мазмұн, теңдеулер мен есептер автордың тексеруінен өтті.</p>
+  <p class="muted">Ашық лицензиялы ресурстар: Three.js (MIT), Poly Haven HDRI мен текстуралары (CC0), WebXR Input Profiles қол моделі (MIT), MediaPipe Hands (Apache 2.0), Natural Earth картографиялық деректері (қоғамдық игілік).</p>
+</section>
+</main>
+<script type="module">import { mountChrome } from './js/common.js'; mountChrome();</script>
+</body>
+</html>

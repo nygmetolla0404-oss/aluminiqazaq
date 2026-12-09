@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Қазақстандағы алюминий өндірісі — картасы</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.mapgrid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+@media(max-width:980px){.mapgrid{grid-template-columns:1fr}}
+.mapbox{position:relative;background:radial-gradient(800px 400px at 40% 30%,#14305a,#0b1730);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
+svg{width:100%;height:auto;display:block}
+.kz{fill:url(#kzfill);stroke:#7fb7ff;stroke-width:2;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.city{fill:#c8d6ea;font-size:15px;font-weight:600}
+.pin{cursor:pointer}
+.pin circle.c{stroke:#fff;stroke-width:2.5;transition:r .15s}
+.pin:hover circle.c,.pin.on circle.c{r:15}
+.pin .pulse{animation:pl 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pl{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.flow{fill:none;stroke-width:3.5;stroke-dasharray:10 9;animation:fl 1.2s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-19}}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.side .card{position:sticky;top:80px}
+.mini{display:grid;grid-template-columns:repeat(6,46px);gap:3px;margin:10px 0}
+.mini div{height:46px;border-radius:6px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--muted)}
+.mini .h{background:var(--accent);color:#06222a;box-shadow:0 0 16px rgba(79,209,197,.7)}
+.mini .g{background:rgba(122,162,255,.22);color:var(--text)}
+.steps2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.steps2 span{background:rgba(122,162,255,.14);border-radius:9px;padding:6px 10px;font-size:13.5px}
+.steps2 b{color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+  <span class="kicker">География + химия</span>
+  <h1>Қазақстанда алюминий қалай өндіріледі?</h1>
+  <p class="lead">Картадағы нүктелерді бас: кен орны → глинозем зауыты → электролиз → дайын өнім. Әр нысанның өндіріс түрі, химиялық процесі және шығаратын материалдары көрсетілген.</p>
+</section>
+
+<section class="mapgrid">
+  <div>
+    <div class="mapbox"><svg id="map" viewBox="-20 -20 1040 590"></svg></div>
+    <div class="leg">
+      <span><i style="background:#e0703a"></i>Боксит кені (шикізат)</span>
+      <span><i style="background:#4fd1c5"></i>Глинозем зауыты (Байер)</span>
+      <span><i style="background:#7aa2ff"></i>Электролиз зауыты</span>
+      <span><i style="background:#ffb454"></i>Энергия көзі</span>
+      <span><i style="background:#c49bff"></i>Біздің облыс</span>
+    </div>
+  </div>
+  <div class="side"><div class="card" id="panel"></div></div>
+</section>
+
+<section>
+  <h2>Өндіріс тізбегі</h2>
+  <div class="grid g4">
+    <div class="card"><div class="ic">⛏️</div><h3>1. Боксит өндіру</h3><p class="muted">Қостанай облысы: Краснооктябрь және Торғай кендері. Ашық әдіспен (карьер) қазылады.</p><div class="eq">Al₂O₃·nH₂O + Fe₂O₃ + SiO₂</div></div>
+    <div class="card"><div class="ic">🏭</div><h3>2. Глинозем алу</h3><p class="muted">Павлодар: Байер әдісі — бокситті NaOH-пен өңдеу.</p><div class="eq">Al₂O₃ + 2NaOH + 3H₂O → 2Na[Al(OH)₄]</div></div>
+    <div class="card"><div class="ic">⚡</div><h3>3. Электролиз</h3><p class="muted">Павлодар: криолит балқымасында (≈950 °C), Екібастұз көмірінен алынған электрмен.</p><div class="eq">2Al₂O₃ → 4Al + 3O₂</div></div>
+    <div class="card"><div class="ic">📦</div><h3>4. Өнім</h3><p class="muted">Алюминий құймалары (слиток), сымдар, қорытпалар → экспорт және ішкі өнеркәсіп.</p><div class="eq">Al 99,7 %</div></div>
+  </div>
+  <div class="note info" style="margin-top:16px"><b>🤖 Сыни ойлау тапсырмасы:</b> ЖИ-ден «Қазақстанда алюминий қай жерде өндіріледі?» деп сұра. Жауапты осы картамен салыстыр: ЖИ қандай нысанды атамады немесе қате атады? Электролиз зауыты неліктен көмір кені бар Екібастұзға жақын салынған? Дәлелде.</div>
+  <p class="muted" style="font-size:13px">Сандық көрсеткіштер шамамен берілген (ашық дереккөздер бойынша); нақты жылдық көлем жылдан жылға өзгереді.</p>
+</section>
+</main>
+<script type="module">
+import { mountChrome } from './js/common.js';
+import { KAZ } from './js/data/kaz-outline.js';
+mountChrome();
+const P = (lat, lon) => [(lon * KAZ.k - KAZ.x0) * KAZ.s, (-lat - KAZ.y0) * KAZ.s];
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+svg.innerHTML = `<defs><linearGradient id="kzfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a6fb0"/><stop offset="1" stop-color="#1b4a80"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffd27a"/></marker></defs>
+<path class="kz" d="${KAZ.path}"/>`;
+const cities = [['Астана', 51.17, 71.43], ['Алматы', 43.24, 76.89], ['Шымкент', 42.32, 69.59], ['Ақтөбе', 50.28, 57.17], ['Атырау', 47.1, 51.9], ['Қарағанды', 49.8, 73.1], ['Қостанай', 53.21, 63.62], ['Павлодар', 52.29, 76.95], ['Екібастұз', 51.72, 75.32], ['Өскемен', 49.95, 82.61]];
+cities.forEach(([n, la, lo]) => { const [x, y] = P(la, lo); svg.insertAdjacentHTML('beforeend', `<circle cx="${x}" cy="${y}" r="4" fill="#c8d6ea"/><text class="city" x="${x + 8}" y="${y + 5}">${n}</text>`); });
+
+const SITES = [
+  { id: 'kr', name: 'Краснооктябрь боксит кені', place: 'Қостанай облысы', lat: 52.6, lon: 62.7, col: '#e0703a', type: 'Шикізат өндіру (ашық карьер)',
+    proc: 'Боксит — алюминийдің негізгі кені: гидратталған алюминий оксиді (Al₂O₃·nH₂O) мен темір, кремний оксидтерінің қоспасы. Қызыл-қоңыр түсін Fe₂O₃ береді.',
+    eq: 'Al₂O₃·nH₂O (гиббсит Al(OH)₃, бемит AlO(OH))', prod: ['Боксит кені', 'Теміржолмен Павлодарға жіберіледі'], num: 'Жылына бірнеше млн тонна боксит (шамамен)' },
+  { id: 'tb', name: 'Торғай боксит кені', place: 'Қостанай облысы, Арқалық маңы', lat: 50.25, lon: 66.9, col: '#e0703a', type: 'Шикізат өндіру (ашық карьер)',
+    proc: 'Торғай ойпатының боксит кендері. Мұнда өндірілген боксит Павлодар глинозем зауытына тасымалданады.', eq: 'Al₂O₃·nH₂O', prod: ['Боксит кені'], num: '' },
+  { id: 'pa', name: '«Алюминий Казахстана» глинозем зауыты', place: 'Павлодар қаласы', lat: 52.35, lon: 76.85, col: '#4fd1c5', type: 'Глинозем (Al₂O₃) өндіру — Байер әдісі',
+    proc: 'Боксит натрий гидроксиді ерітіндісімен қысым мен температурада өңделеді. Al₂O₃ амфотерлі болғандықтан сілтіде ериді, ал Fe₂O₃ ерімейді — «қызыл шлам» болып бөлінеді. Бұл — амфотерліктің өнеркәсіптегі қолданылуы!',
+    eq: 'Al₂O₃ + 2NaOH + 3H₂O → 2Na[Al(OH)₄]<br>Na[Al(OH)₄] → Al(OH)₃↓ + NaOH<br>2Al(OH)₃ →(t) Al₂O₃ + 3H₂O', prod: ['Глинозем Al₂O₃ (ақ ұнтақ)', 'Галлий (Ga) — қосымша өнім ретінде алынған', 'Сода өнімдері'], num: 'Жылына ≈ 1,5 млн т глинозем (шамамен)' },
+  { id: 'ke', name: 'Қазақстан электролиз зауыты', place: 'Павлодар қаласы', lat: 52.2, lon: 77.15, col: '#7aa2ff', type: 'Алғашқы алюминий өндіру — электролиз (Холл–Эру)',
+    proc: 'Глинозем балқытылған криолитте (Na₃AlF₆) ≈950 °C-та ерітіледі, тұрақты электр тогымен ыдыратылады. Катодта сұйық алюминий жиналады.',
+    eq: '2Al₂O₃ → 4Al + 3O₂<br>K(−): Al³⁺ + 3e⁻ → Al⁰<br>A(+): C + O₂ → CO₂', prod: ['Алюминий құймалары (A7, A8 маркасы)', 'Сым шыбықтары', 'Экспорт: Ресей, Еуропа, Азия'], num: 'Жобалық қуаты ≈ 250 мың т алюминий/жыл (шамамен)' },
+  { id: 'ek', name: 'Екібастұз көмір бассейні + ГРЭС', place: 'Павлодар облысы', lat: 51.72, lon: 75.32, col: '#ffb454', type: 'Энергия көзі',
+    proc: '1 тонна алюминий алу үшін ≈ 13–15 мың кВт·сағ электр қажет. Сондықтан электролиз зауыты арзан көмір энергиясы бар Екібастұзға жақын — Павлодарда салынған.', eq: 'C + O₂ → CO₂ + Q', prod: ['Электр энергиясы', 'Көмір'], num: '' },
+  { id: 'vko', name: 'Шығыс Қазақстан облысы (біздің облыс)', place: 'Өскемен', lat: 49.95, lon: 82.61, col: '#c49bff', type: 'Түсті металлургия орталығы',
+    proc: 'Өскеменде Al-дың периодтық кестедегі көршілері — магний (2-топ) мен титан өндіріледі (Үлбі, Өскемен титан-магний комбинаты), сондай-ақ мырыш, қорғасын, мыс. Оқу мақсатындағы 2 (II)-топ металы — магний — дәл біздің облыста алынады!', eq: 'MgCl₂ →(электролиз) Mg + Cl₂', prod: ['Магний, титан', 'Мырыш, қорғасын (Kazzinc)', 'Бериллий, тантал (Үлбі)'], num: '' },
+];
+const flows = [['kr', 'pa'], ['tb', 'pa'], ['pa', 'ke'], ['ek', 'ke']];
+flows.forEach(([a, b]) => {
+  const A = SITES.find((s) => s.id === a), B = SITES.find((s) => s.id === b);
+  const [x1, y1] = P(A.lat, A.lon), [x2, y2] = P(B.lat, B.lon);
+  const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 60;
+  svg.insertAdjacentHTML('beforeend', `<path class="flow" stroke="#ffd27a" d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" marker-end="url(#ar)" opacity=".85"/>`);
+});
+SITES.forEach((s) => {
+  const [x, y] = P(s.lat, s.lon);
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pin'); g.dataset.id = s.id;
+  g.innerHTML = `<circle class="pulse" cx="${x}" cy="${y}" r="11" fill="${s.col}"/><circle class="c" cx="${x}" cy="${y}" r="11" fill="${s.col}"/><title>${s.name}</title>`;
+  g.onclick = () => show(s); svg.append(g);
+});
+function mini() {
+  const rows = [['B', 'C', 'N', 'O', 'F', 'Ne'], ['Al', 'Si', 'P', 'S', 'Cl', 'Ar'], ['Ga', 'Ge', 'As', 'Se', 'Br', 'Kr']];
+  return `<div class="mini">${rows.flat().map((s) => `<div class="${s === 'Al' ? 'h' : ['B', 'Ga'].includes(s) ? 'g' : ''}">${s}</div>`).join('')}</div>`;
+}
+function show(s) {
+  document.querySelectorAll('.pin').forEach((p) => p.classList.toggle('on', p.dataset.id === s.id));
+  document.getElementById('panel').innerHTML = `<span class="kicker" style="color:${s.col}">${s.type}</span><h2 style="margin-top:4px">${s.name}</h2><p class="muted">📍 ${s.place}</p>
+  <p>${s.proc}</p><div class="eq">${s.eq}</div>
+  <h3>Шығаратын өнімдері / материалдары</h3><ul>${s.prod.map((p) => `<li>${p}</li>`).join('')}</ul>${s.num ? `<p class="pill b">${s.num}</p>` : ''}
+  <h3>Al Менделеев кестесінде</h3>${mini()}<p class="muted" style="font-size:13.5px">Al — 3-период, 13 (III)-топ. Үстінде B (бейметалл), астында Ga — Павлодарда глиноземмен бірге алынатын металл.</p>
+  <div class="steps2"><span>⛏️ Боксит</span><b>→</b><span>🏭 Al₂O₃</span><b>→</b><span>⚡ Электролиз</span><b>→</b><span>📦 Al</span></div>`;
+}
+show(SITES[2]);
+</script>
+</body>
+</html>

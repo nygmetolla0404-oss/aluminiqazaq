@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алюминий және оның қосылыстары — AlumLab 3D</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+.viewer-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:stretch}
+@media(max-width:900px){.viewer-wrap{grid-template-columns:1fr}}
+#cv{height:520px}
+.clist{display:flex;flex-direction:column;gap:8px}
+.clist button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font:15px var(--font)}
+.clist button.on{border-color:var(--accent);background:rgba(79,209,197,.12)}
+.clist button small{display:block;color:var(--muted);font-size:12.5px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
+.chain .n{background:rgba(122,162,255,.15);border:1px solid var(--line);padding:8px 12px;border-radius:10px;cursor:pointer}
+.chain .n:hover,.chain .n.on{background:var(--accent2);color:#0a1430}
+.chain .a{color:var(--muted)}
+.use{display:flex;gap:12px;align-items:flex-start}.use .ic{font-size:30px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+  <span class="kicker">13 (III)-топ · Al · Z = 13 · Ar = 27</span>
+  <h1>Алюминий және оның қосылыстары</h1>
+  <p class="lead">Жер қыртысында ең көп таралған металл (8,1 %) — табиғатта тек қосылыс түрінде кездеседі. Әр қосылысты шынайы түрінде және молекула/кристалл моделі түрінде 3D-де қара.</p>
+</section>
+
+<section class="viewer-wrap">
+  <div style="position:relative">
+    <div id="cv" class="canvas3d"><div class="loader"><div><div class="spin"></div>3D жүктелуде…</div></div><span class="hint">Айналдыр · жақындат</span></div>
+    <div class="tabs" style="position:absolute;top:12px;left:12px;z-index:3" id="vm"><button data-v="real" class="on">🔬 Шынайы түрі</button><button data-v="model">⚛️ Құрылым моделі</button></div>
+  </div>
+  <div>
+    <div class="clist" id="clist"></div>
+    <div class="card" id="cinfo" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Генетикалық тізбек (бас — 3D-де ашылады)</h2>
+  <div class="card">
+    <div class="chain" id="chain"></div>
+    <div id="chainEq" class="eq" style="margin-top:12px">Тізбектегі көрсеткіні бас — теңдеуі шығады.</div>
+    <p class="muted">Тапсырма: тізбекті ЖИ-ге жазғыз да, әр теңдеудің коэффициенттерін <b>өзің</b> тексер. ЖИ көбіне «Al(OH)₃ + NaOH → NaAlO₂ + 2H₂O» (балқыту) мен ерітіндідегі «Na[Al(OH)₄]» реакциясын шатастырады — айырмашылығын түсіндір.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Алюминий қосылыстарының түрлері</h2>
+  <div class="card" style="overflow-x:auto">
+  <table class="t">
+    <tr><th>Класы</th><th>Формуласы</th><th>Атауы</th><th>Қасиеті / қолданылуы</th></tr>
+    <tr><td>Оксид</td><td>Al₂O₃</td><td>Алюминий оксиді (глинозем, корунд)</td><td>Амфотерлі оксид. Табиғи кристалдары — рубин (Cr³⁺ қоспасы, қызыл), сапфир (Fe, Ti, көк). Абразив, отқа төзімді материал, Al алудың шикізаты.</td></tr>
+    <tr><td>Гидроксид</td><td>Al(OH)₃</td><td>Алюминий гидроксиді</td><td>Ақ іркілдек тұнба, амфотерлі. Асқазан қышқылдығын төмендететін дәрілерде (антацид), суды тазартуда.</td></tr>
+    <tr><td>Тұздар</td><td>AlCl₃, Al₂(SO₄)₃, Al(NO₃)₃</td><td>Хлорид, сульфат, нитрат</td><td>Al₂(SO₄)₃ — суды тазартуда коагулянт. AlCl₃ — органикалық синтезде катализатор.</td></tr>
+    <tr><td>Гидроксокешендер</td><td>Na[Al(OH)₄]</td><td>Натрий тетрагидроксоалюминаты</td><td>Al немесе Al(OH)₃ сілтіде ерігенде түзіледі. Байер әдісінде (Павлодар) глинозем алудың аралық өнімі.</td></tr>
+    <tr><td>Алюминаттар (балқыту)</td><td>NaAlO₂</td><td>Натрий метаалюминаты</td><td>Al₂O₃ + 2NaOH →(t) 2NaAlO₂ + H₂O — құрғақ балқытқанда.</td></tr>
+    <tr><td>Қос тұз</td><td>KAl(SO₄)₂·12H₂O</td><td>Ашудас (алюмокалий ашудасы)</td><td>Мөлдір октаэдр кристалдары; тері илеуде, медицинада қан тоқтатқыш.</td></tr>
+    <tr><td>Бинарлы қосылыстар</td><td>Al₂S₃, AlN, Al₄C₃</td><td>Сульфид, нитрид, карбид</td><td>Сумен гидролизденеді: Al₄C₃ + 12H₂O → 4Al(OH)₃ + 3CH₄↑</td></tr>
+    <tr><td>Табиғи минералдар</td><td>Al₂O₃·nH₂O; Na₃AlF₆; KAlSi₃O₈</td><td>Боксит, криолит, дала шпаты</td><td>Боксит — негізгі кен (Қостанай облысы). Криолит — электролизде еріткіш.</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Алынуы</h2>
+  <div class="grid g3">
+    <div class="card"><h3>1. Боксит → глинозем (Байер әдісі)</h3><div class="eq">Al₂O₃ + 2NaOH + 3H₂O → 2Na[Al(OH)₄]</div><div class="eq">Na[Al(OH)₄] → Al(OH)₃↓ + NaOH</div><div class="eq">2Al(OH)₃ →(t) Al₂O₃ + 3H₂O</div><p class="muted">Павлодар алюминий зауыты (ERG)</p></div>
+    <div class="card"><h3>2. Электролиз (Холл–Эру әдісі)</h3><div class="eq">2Al₂O₃ →(электролиз, криолит, 950 °C) 4Al + 3O₂</div><p>Катодта: Al³⁺ + 3e⁻ → Al⁰<br>Анодта: 2O²⁻ − 4e⁻ → O₂ (көміртек анодпен CO₂ түзеді)</p><p class="muted">Қазақстан электролиз зауыты, Павлодар</p></div>
+    <div class="card"><h3>3. Қайта өңдеу</h3><p>Алюминий банкасын қайта балқыту бокситтен алғандағы энергияның <b>~5 %-ын</b> ғана жұмсайды. Бір банка 60 күнде қайтадан сөреге оралуы мүмкін.</p><p class="note ok">Сыни сұрақ: неге алюминийді қайта өңдеу темірді қайта өңдеуден тиімдірек?</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Қолданылуы</h2>
+  <div class="grid g3">
+    <div class="card use"><div class="ic">✈️</div><div><b>Авиация, ғарыш</b><p class="muted">Дюралюминий (Al–Cu–Mg) — жеңіл әрі берік.</p></div></div>
+    <div class="card use"><div class="ic">⚡</div><div><b>Электр сымдары</b><p class="muted">Мыстан 3 есе жеңіл, ЛЭП сымдары.</p></div></div>
+    <div class="card use"><div class="ic">🥫</div><div><b>Қаптама</b><p class="muted">Фольга, сусын банкалары, Tetra Pak.</p></div></div>
+    <div class="card use"><div class="ic">🏗️</div><div><b>Құрылыс</b><p class="muted">Терезе профилі, фасад панельдері.</p></div></div>
+    <div class="card use"><div class="ic">🚗</div><div><b>Көлік</b><p class="muted">Дөңгелек дискілері, қозғалтқыш блогы.</p></div></div>
+    <div class="card use"><div class="ic">🔥</div><div><b>Алюминотермия</b><p class="muted">2Al + Fe₂O₃ → Al₂O₃ + 2Fe — рельс дәнекерлеу.</p></div></div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { mountChrome } from './js/common.js';
+import { createStage } from './js/scene.js';
+import { elementSample, MOLECULES, MAT, chunkGeometry, testTube, flask, liquidIn, pedestal, molecule } from './js/models.js';
+import { ELEMENTS } from './js/data/elements.js';
+mountChrome();
+
+const gem = (color, att) => new THREE.MeshPhysicalMaterial({ color, transmission: 1, thickness: 0.4, ior: 1.77, roughness: 0.03, attenuationColor: new THREE.Color(att), attenuationDistance: 0.12, clearcoat: 1, specularIntensity: 1, envMapIntensity: 1.6 });
+function hexPrism(mat, r, h) { const g = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 6, 1), mat); const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.85, r * 0.6, 6), mat); cap.position.y = h / 2 + r * 0.3; g.add(cap); return g; }
+function powderDish(color) {
+  const g = new THREE.Group();
+  const dish = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.24, 0.05], [0.235, 0.052], [0.195, 0.008], [0, 0.008]].map(([x, y]) => new THREE.Vector2(x, y)), 64), MAT.ceramic(0xf4f2ee)); g.add(dish);
+  const pile = new THREE.Mesh(chunkGeometry(0.15, 7, 0.2), new THREE.MeshStandardMaterial({ color, roughness: 1 })); pile.scale.set(1, 0.35, 1); pile.position.y = 0.03; g.add(pile);
+  return g;
+}
+function precipitateTube() { // Al(OH)3 ақ іркілдек тұнба
+  const g = new THREE.Group();
+  const t = testTube(0.16, 0.009); t.scale.setScalar(2.6); g.add(t);
+  liquidIn(t, 0xeef4ff, 0.6);
+  const flocMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.9, transmission: 0.3, transparent: true, opacity: 0.85 });
+  for (let i = 0; i < 60; i++) { const f = new THREE.Mesh(chunkGeometry(0.004 + Math.random() * 0.004, i, 0.6), flocMat); f.position.set((Math.random() - 0.5) * 0.012, 0.004 + Math.random() * 0.05, (Math.random() - 0.5) * 0.012); t.add(f); }
+  g.position.y = 0.0; g.rotation.z = 0.15; return g;
+}
+function solutionFlask(color = 0xf4f8ff) { const f = flask(0.18, 0.06); f.scale.setScalar(1.7); liquidIn(f, color, 0.35); return f; }
+function alumCrystals() {
+  const g = new THREE.Group(); const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.3, ior: 1.45, roughness: 0.08, clearcoat: 1 });
+  [[0, 0.11, 0, 0.12], [0.18, 0.06, 0.08, 0.07], [-0.15, 0.05, 0.1, 0.06], [0.06, 0.04, -0.17, 0.05]].forEach(([x, y, z, r]) => { const o = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), m); o.position.set(x, y, z); o.rotation.y = x * 5; g.add(o); });
+  return g;
+}
+function bauxite() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: 0x9c4a2a, roughness: 0.95 });
+  [[0, 0.12, 0, 0.17, 2], [0.22, 0.06, 0.1, 0.08, 5], [-0.2, 0.05, 0.12, 0.07, 9], [0.05, 0.04, -0.2, 0.06, 4]].forEach(([x, y, z, r, s]) => { const c = new THREE.Mesh(chunkGeometry(r, s, 0.5, true), m); c.position.set(x, y, z); g.add(c); });
+  // пизолиттер (дөңгелек дәндер)
+  const pm = new THREE.MeshStandardMaterial({ color: 0xc8703f, roughness: 0.8 });
+  for (let i = 0; i < 14; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.012 + Math.random() * 0.01, 12, 8), pm); p.position.set((Math.random() - 0.5) * 0.25, 0.2 + Math.random() * 0.06, (Math.random() - 0.5) * 0.25).normalize().multiplyScalar(0.17).add(new THREE.Vector3(0, 0.12, 0)); g.add(p); }
+  return g;
+}
+function al2o3Real() {
+  const g = new THREE.Group(); const p = powderDish(0xfbfbf8); p.position.x = -0.12; g.add(p);
+  const ruby = hexPrism(gem(0xff3355, 0xb0001c), 0.05, 0.14); ruby.position.set(0.17, 0.07, 0.05); g.add(ruby);
+  const sap = hexPrism(gem(0x3f6bff, 0x0b2aa8), 0.04, 0.11); sap.position.set(0.22, 0.055, -0.12); sap.rotation.z = 0.3; g.add(sap);
+  return g;
+}
+
+const C = [
+  { k: 'Al', f: 'Al', n: 'Алюминий (металл)', real: () => elementSample(ELEMENTS[12]), model: () => { const a = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) a.push(['Al', x * 0.16, y * 0.16 + 0.2, z * 0.16]); for (let x = -1; x <= 0; x++) for (let y = -1; y <= 0; y++) for (let z = -1; z <= 0; z++) { a.push(['Al', x * 0.16 + 0.08, y * 0.16 + 0.28, z * 0.16 + 0.08]); } return molecule(a, []); }, d: 'Кубтық қырлары центрленген (ҚЦК) кристалдық тор. Ауада жұқа Al₂O₃ қабықшасымен (≈ 5–10 нм) қапталады.' },
+  { k: 'Al2O3', f: 'Al₂O₃', n: 'Алюминий оксиді', real: al2o3Real, model: MOLECULES['Al2O3'], d: 'Ақ ұнтақ (глинозем). Табиғи кристалдары: <b>рубин</b> (Cr³⁺ қоспасы) және <b>сапфир</b>. Қаттылығы бойынша алмаздан кейін (Моос шкаласы — 9). Амфотерлі.' },
+  { k: 'AlOH3', f: 'Al(OH)₃', n: 'Алюминий гидроксиді', real: precipitateTube, model: MOLECULES['Al(OH)3'], d: 'AlCl₃ ерітіндісіне NaOH тамызғанда түзілетін <b>ақ іркілдек тұнба</b>. Артық сілтіде ериді → амфотерлік дәлелі.' },
+  { k: 'AlCl3', f: 'AlCl₃', n: 'Алюминий хлориді', real: () => powderDish(0xf3efdf), model: MOLECULES['AlCl3'], d: 'Ақ-сарғыш кристалды зат, ауада «түтіндейді» (гидролиз). Газ күйінде Al₂Cl₆ димері түзеді (модельде көрсетілген).' },
+  { k: 'NaAl', f: 'Na[Al(OH)₄]', n: 'Натрий тетрагидроксоалюминаты', real: () => solutionFlask(0xf6f9ff), model: MOLECULES['Na[Al(OH)4]'], d: 'Түссіз ерітінді. [Al(OH)₄]⁻ ионы — тетраэдр. Al + NaOH + H₂O реакциясының өнімі (№9 тәжірибе).' },
+  { k: 'alum', f: 'KAl(SO₄)₂·12H₂O', n: 'Ашудас', real: alumCrystals, model: MOLECULES['Al(OH)3'], d: 'Мөлдір октаэдр кристалдары. Қос тұз. Ерітіндіде Al³⁺, K⁺, SO₄²⁻ иондарына диссоциацияланады.' },
+  { k: 'baux', f: 'Al₂O₃·nH₂O', n: 'Боксит (кен)', real: bauxite, model: MOLECULES['Al2O3'], d: 'Қызыл-қоңыр тау жынысы (Fe₂O₃ қоспасы). Қазақстанда — Қостанай облысы (Краснооктябрь, Торғай кен орындары).' },
+];
+
+const stage = await createStage(document.getElementById('cv'), { env: 'studio', camPos: [0.7, 0.55, 0.95], target: [0, 0.15, 0], autoRotate: true, exposure: 0.9, minDist: 0.3, maxDist: 4 });
+stage.scene.add(pedestal(0.55));
+const holder = new THREE.Group(); stage.scene.add(holder);
+stage.onFrame((dt, t) => holder.traverse((o) => o.userData.tick && o.userData.tick(t, dt)));
+let cur = C[0], view = 'real';
+function show(c) {
+  cur = c; holder.clear();
+  const o = (view === 'real' ? c.real : c.model)();
+  if (view === 'model') { o.position.y = c.k === 'Al' ? 0.05 : 0.3; }
+  o.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  holder.add(o);
+  document.querySelectorAll('#clist button').forEach((b) => b.classList.toggle('on', b.dataset.k === c.k));
+  document.getElementById('cinfo').innerHTML = `<h3>${c.f} — ${c.n}</h3><p>${c.d}</p>`;
+}
+const cl = document.getElementById('clist');
+C.forEach((c) => { const b = document.createElement('button'); b.dataset.k = c.k; b.innerHTML = `<b>${c.f}</b><small>${c.n}</small>`; b.onclick = () => show(c); cl.append(b); });
+document.querySelectorAll('#vm button').forEach((b) => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('#vm button').forEach((x) => x.classList.toggle('on', x === b)); show(cur); });
+show(C[0]);
+
+// генетикалық тізбек
+const chain = [['Al', 'Al'], ['Al2O3', 'Al₂O₃', '4Al + 3O₂ → 2Al₂O₃'], ['AlCl3', 'AlCl₃', 'Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O'], ['AlOH3', 'Al(OH)₃', 'AlCl₃ + 3NaOH → Al(OH)₃↓ + 3NaCl'], ['NaAl', 'Na[Al(OH)₄]', 'Al(OH)₃ + NaOH → Na[Al(OH)₄]'], ['AlOH3', 'Al(OH)₃', 'Na[Al(OH)₄] + CO₂ → Al(OH)₃↓ + NaHCO₃'], ['Al2O3', 'Al₂O₃', '2Al(OH)₃ →(t) Al₂O₃ + 3H₂O']];
+const ch = document.getElementById('chain');
+chain.forEach(([k, f, eq], i) => {
+  if (i) { const a = document.createElement('span'); a.className = 'a'; a.textContent = '→'; a.style.cursor = 'pointer'; a.onclick = () => (document.getElementById('chainEq').textContent = `${i}) ${eq}`); ch.append(a); }
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = f; n.onclick = () => { show(C.find((c) => c.k === k)); if (eq) document.getElementById('chainEq').textContent = `${i}) ${eq}`; scrollTo({ top: 0, behavior: 'smooth' }); }; ch.append(n);
+});
+</script>
+</body>
+</html>

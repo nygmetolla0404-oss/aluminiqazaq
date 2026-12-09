@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlumLab 3D — Алюминий және оның қосылыстары</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+#hero3d{height:470px}
+.obj{background:linear-gradient(135deg,rgba(79,209,197,.12),rgba(122,162,255,.12));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.obj b{color:var(--accent)}
+.steps{counter-reset:s}
+.steps .card{position:relative;padding-left:62px}
+.steps .card:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--accent2);color:#0a1430;display:grid;place-items:center;font-weight:800}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero hero-grid">
+    <div>
+      <span class="kicker">Химия · 9-сынып · ЖИ + сыни ойлау</span>
+      <h1>13 (III)-топ металдары. Алюминий және оның қосылыстары</h1>
+      <p class="lead">№9 зертханалық тәжірибе: <b>«Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі»</b> — 3D виртуал зертханада жоспарла, жүргіз, ЖИ қорытындысын тексер.</p>
+      <div class="obj"><b>Оқу мақсаты 9.2.1.7:</b> 1 (I), 2 (II), 13 (III)-топ металдарының жай және күрделі заттармен әрекеттесуіне байланысты тәжірибені жоспарлау және жүргізу.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="lab.html">🧪 3D зертханаға кіру</a>
+        <a class="btn blue" href="lesson.html">🎯 SMART сабақ мақсаты</a>
+        <a class="btn ghost" href="game.html">🎮 Ойын</a>
+      </div>
+    </div>
+    <div id="hero3d" class="canvas3d"><div class="loader"><div><div class="spin"></div>3D жүктелуде…</div></div><span class="hint">Тышқанмен айналдыр · дөңгелекпен жақындат</span></div>
+  </section>
+
+  <section>
+    <h2>Платформа бөлімдері</h2>
+    <div class="grid g4">
+      <a class="card link" href="lesson.html"><div class="ic">🎯</div><h3>SMART сабақ</h3><p class="muted">Оқу мақсатынан құрастырылған SMART мақсаттар, сабақ барысы, теория.</p></a>
+      <a class="card link" href="table.html"><div class="ic">🧩</div><h3>Менделеев кестесі 3D</h3><p class="muted">118 элемент — әрқайсысын «қолға алып» нақты түрін көр.</p></a>
+      <a class="card link" href="aluminium.html"><div class="ic">⚙️</div><h3>Алюминий және қосылыстары</h3><p class="muted">Al₂O₃, Al(OH)₃, AlCl₃, Na[Al(OH)₄] — 3D молекулалар, амфотерлік.</p></a>
+      <a class="card link" href="map.html"><div class="ic">🗺️</div><h3>Қазақстан картасы</h3><p class="muted">Боксит кен орындары, Павлодар зауыттары, өндіріс тізбегі, өнімдер.</p></a>
+      <a class="card link" href="lab.html"><div class="ic">🧪</div><h3>3D виртуал зертхана</h3><p class="muted">VR-қол, камерамен қол қимылы, тышқан — үш басқару режимі.</p></a>
+      <a class="card link" href="ai.html"><div class="ic">🤖</div><h3>ЖИ + сыни ойлау</h3><p class="muted">Промпттар, «ЖИ қатесін тап», ЖИ жауабын тексеру, этика.</p></a>
+      <a class="card link" href="game.html"><div class="ic">🎮</div><h3>«Алюминий квесті»</h3><p class="muted">Тап · таңда · есепте · жаз · жауап бер — 5 деңгейлі ойын.</p></a>
+      <a class="card link" href="method.html"><div class="ic">📘</div><h3>Әдістемелік бөлім</h3><p class="muted">Алгоритм, промпттар, критерийлер мен дескрипторлар.</p></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Оқушының жұмыс жолы</h2>
+    <div class="grid g3 steps">
+      <div class="card"><h3>Болжа</h3><p class="muted">Al қышқылмен де, сілтімен де әрекеттесе ме? Гипотеза жаз.</p></div>
+      <div class="card"><h3>Жоспарла</h3><p class="muted">Реактивтер, ыдыстар, қауіпсіздік ережесі, бақылау кестесі.</p></div>
+      <div class="card"><h3>Жүргіз</h3><p class="muted">3D зертханада қолмен / камерамен / тышқанмен тәжірибе жаса.</p></div>
+      <div class="card"><h3>ЖИ-ге сұрақ қой</h3><p class="muted">Дайын промпт бойынша ЖИ-ден түсіндірме ал.</p></div>
+      <div class="card"><h3>Тексер</h3><p class="muted">ЖИ жауабын өз бақылауыңмен салыстыр, қатесін тап, дәлелде.</p></div>
+      <div class="card"><h3>Қорытынды + рефлексия</h3><p class="muted">Теңдеулер, амфотерлік туралы тұжырым, өзін-өзі бағалау.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { mountChrome } from './js/common.js';
+import { createStage, shadowFloor } from './js/scene.js';
+import { elementSample, atomModel, pedestal } from './js/models.js';
+import { ELEMENTS } from './js/data/elements.js';
+mountChrome();
+const el = ELEMENTS[12];
+const st = await createStage(document.getElementById('hero3d'), { env: 'studio', camPos: [0.9, 0.75, 1.25], target: [0, 0.2, 0], autoRotate: true, exposure: 0.85 });
+const s = elementSample(el); s.position.set(0.05, 0, 0.05); st.scene.add(s);
+st.scene.add(pedestal(0.55));
+const a = atomModel(el); a.scale.setScalar(0.55); a.position.set(-0.32, 0.62, -0.32); a.rotation.z = 0.5; st.scene.add(a);
+st.onFrame((dt, t) => { a.userData.tick(t, dt); a.rotation.x = 0.6 + Math.sin(t * 0.4) * 0.25; });
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Менделеев кестесі 3D — AlumLab</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;margin-top:10px}
+.el{aspect-ratio:1/1.1;border-radius:8px;padding:4px 5px;cursor:pointer;position:relative;color:#0d1422;border:1px solid rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s;overflow:hidden;min-width:0}
+.el:hover{transform:scale(1.18);z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.el .z{font-size:clamp(7px,.75vw,11px);font-weight:700;opacity:.8}
+.el .s{font-size:clamp(11px,1.45vw,21px);font-weight:900;line-height:1;margin-top:1px}
+.el .n{font-size:clamp(5px,.58vw,9px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el.g13{outline:2px solid #fff;outline-offset:1px}
+.el.al{outline:3px solid var(--accent);box-shadow:0 0 22px rgba(79,209,197,.8)}
+.el.dim{opacity:.18}
+.gap{grid-column:1/-1;height:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;padding:3px 8px;border-radius:8px;border:1px solid transparent}
+.legend span:hover,.legend span.on{border-color:var(--line);color:var(--text)}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.modal{position:fixed;inset:0;background:rgba(3,7,15,.78);backdrop-filter:blur(6px);display:none;z-index:100;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.mbox{width:min(1180px,100%);max-height:94vh;background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:1.25fr 1fr;overflow:hidden;box-shadow:var(--shadow)}
+@media(max-width:900px){.mbox{grid-template-columns:1fr;overflow-y:auto}}
+#viewer{height:min(660px,80vh);border-radius:0;border:0}
+.info{padding:22px;overflow-y:auto;max-height:94vh}
+.bigtile{width:110px;height:120px;border-radius:14px;color:#0d1422;padding:10px;float:right;margin:0 0 10px 14px}
+.bigtile .s{font-size:46px;font-weight:900;line-height:1}
+.close{position:absolute;top:14px;right:16px;z-index:5}
+.vmodes{position:absolute;top:12px;left:12px;z-index:4;display:flex;gap:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px;margin:12px 0}
+.kv b{color:var(--muted);font-weight:600}
+.shells{display:flex;gap:6px;flex-wrap:wrap}.shells span{background:rgba(122,162,255,.15);border-radius:8px;padding:2px 9px;font-weight:700}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero" style="padding-bottom:6px">
+  <span class="kicker">118 элемент · шынайы 3D үлгілер</span>
+  <h1>Менделеевтің периодтық кестесі</h1>
+  <p class="lead">Кез келген элементті бас — оның шын өмірде қалай көрінетінін 3D-де айналдырып көр, <b>«қолға алып»</b> ұста, атомның құрылысын қара. 13 (III)-топ ақ жиекпен, алюминий жарқырап белгіленген.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input id="q" placeholder="Іздеу: Al, алюминий, 13…" style="max-width:260px">
+    <button class="btn sm" id="showAl">⭐ Алюминийді аш</button>
+    <button class="btn sm ghost" data-hl="g13">13-топ</button>
+    <button class="btn sm ghost" data-hl="g12">1, 2, 13-топ (оқу мақсаты)</button>
+    <button class="btn sm ghost" data-hl="none">Барлығы</button>
+  </div>
+  <div class="legend" id="legend"></div>
+</section>
+<div class="pt" id="pt"></div>
+<p class="muted" style="margin-top:14px">Түссіз газдар (H, He, N, O, Ne, Ar…) кәдімгі жағдайда көрінбейді, сондықтан олар зертханадағыдай <b>газразрядты түтікте</b> жарқырап көрсетілген. Сілтілік металдар ауада тотығатындықтан <b>май ішінде</b> сақталады. №99-дан бастап элементтер өте аз мөлшерде синтезделеді — олар үшін тек атом моделі берілген.</p>
+</main>
+
+<div class="modal" id="modal">
+  <div class="mbox" style="position:relative">
+    <div style="position:relative">
+      <div id="viewer" class="canvas3d"><div class="loader"><div><div class="spin"></div>3D жүктелуде…</div></div><span class="hint">Айналдыр · жақындат · қолға алу үшін «Қолда» режимі</span></div>
+      <div class="vmodes tabs" id="vmodes"><button data-m="sample" class="on">🧱 Үлгі</button><button data-m="hand">✋ Қолда</button><button data-m="atom">⚛️ Атом</button></div>
+    </div>
+    <div class="info" id="info"></div>
+    <button class="btn sm ghost close" id="close">✕</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { mountChrome } from './js/common.js';
+import { ELEMENTS, CATS, FACTS } from './js/data/elements.js';
+import { createStage } from './js/scene.js';
+import { elementSample, atomModel, pedestal } from './js/models.js';
+import { loadHand } from './js/hand.js';
+mountChrome();
+
+const pt = document.getElementById('pt');
+const cells = [];
+for (let row = 1; row <= 10; row++) {
+  if (row === 8) { const g = document.createElement('div'); g.className = 'gap'; pt.append(g); continue; }
+  for (let col = 1; col <= 18; col++) {
+    const el = ELEMENTS.find((e) => e.row === row && e.col === col);
+    const d = document.createElement('div');
+    if (!el) {
+      if (row <= 7 && col === 3 && (row === 6 || row === 7)) { d.className = 'el'; d.style.cssText = `background:${CATS[row === 6 ? 'lanth' : 'act'][1]}55;cursor:default;display:grid;place-items:center;font-size:10px;color:#fff`; d.textContent = row === 6 ? '57–71' : '89–103'; }
+      pt.append(d); continue;
+    }
+    d.className = 'el' + (el.group === 13 && el.row <= 7 ? ' g13' : '') + (el.z === 13 ? ' al' : '');
+    d.style.background = `linear-gradient(160deg, ${CATS[el.cat][1]}, ${CATS[el.cat][1]}cc)`;
+    d.innerHTML = `<div class="z">${el.z}</div><div class="s">${el.sym}</div><div class="n">${el.name.split(' ')[0]}</div>`;
+    d.title = `${el.z} ${el.sym} — ${el.name}`;
+    d.onclick = () => open(el);
+    pt.append(d); cells.push([el, d]);
+  }
+}
+const lg = document.getElementById('legend');
+Object.entries(CATS).forEach(([k, [t, c]]) => {
+  const s = document.createElement('span'); s.innerHTML = `<i style="background:${c}"></i>${t}`;
+  s.onclick = () => { const on = s.classList.toggle('on'); lg.querySelectorAll('span').forEach((x) => x !== s && x.classList.remove('on')); cells.forEach(([e, d]) => d.classList.toggle('dim', on && e.cat !== k)); };
+  lg.append(s);
+});
+document.querySelectorAll('[data-hl]').forEach((b) => b.onclick = () => {
+  const m = b.dataset.hl;
+  cells.forEach(([e, d]) => d.classList.toggle('dim', m === 'g13' ? !(e.group === 13 && e.row <= 7) : m === 'g12' ? !([1, 2, 13].includes(e.group) && e.row <= 7) : false));
+});
+document.getElementById('q').oninput = (ev) => {
+  const q = ev.target.value.trim().toLowerCase();
+  cells.forEach(([e, d]) => d.classList.toggle('dim', !!q && !(e.sym.toLowerCase() === q || e.name.toLowerCase().includes(q) || String(e.z) === q)));
+};
+document.getElementById('showAl').onclick = () => open(ELEMENTS[12]);
+
+// ---------- 3D қарау ----------
+const modal = document.getElementById('modal');
+let stage, current, mode = 'sample', holder, hand, ped;
+document.getElementById('close').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+addEventListener('keydown', (e) => e.key === 'Escape' && modal.classList.remove('open'));
+document.querySelectorAll('#vmodes button').forEach((b) => b.onclick = () => { document.querySelectorAll('#vmodes button').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m; build(); });
+
+async function ensureStage() {
+  if (stage) return;
+  stage = await createStage(document.getElementById('viewer'), { env: 'studio', camPos: [0.75, 0.6, 1.0], target: [0, 0.2, 0], autoRotate: !/m=/.test(location.search), bloom: true, exposure: 0.9, minDist: 0.25, maxDist: 4 });
+  holder = new THREE.Group(); stage.scene.add(holder);
+  ped = pedestal(0.5); stage.scene.add(ped);
+  stage.onFrame((dt, t) => holder.traverse((o) => o.userData.tick && o.userData.tick(t, dt)));
+}
+
+async function build() {
+  holder.clear(); ped.visible = mode === 'sample';
+  const el = current;
+  if (mode === 'atom' || (mode === 'sample' && el.synthetic)) {
+    const a = atomModel(el); a.position.y = 0.3; a.rotation.x = 0.5; holder.add(a);
+    stage.controls.target.set(0, 0.3, 0);
+  } else if (mode === 'sample') {
+    const s = elementSample(el); holder.add(s); stage.controls.target.set(0, 0.18, 0);
+  } else {
+    hand ||= await loadHand({ glove: true, sleeve: false });
+    const H = new THREE.Group(); H.add(hand.root);
+    hand.root.rotation.set(0, 0, -Math.PI / 2); // алақан жоғары
+    hand.setCurl([0.35, 0.28, 0.3, 0.32, 0.38]);
+    H.scale.setScalar(3.2); H.rotation.y = Math.PI * 0.25; H.position.set(0.05, 0.05, 0.1);
+    holder.add(H); H.updateMatrixWorld(true);
+    // алақан ортасы
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    hand.bones['middle-finger-metacarpal'].getWorldPosition(a); hand.bones['middle-finger-phalanx-proximal'].getWorldPosition(b);
+    const palm = a.lerp(b, 0.55);
+    const s = el.synthetic ? atomModel(el) : elementSample(el);
+    const box = new THREE.Box3().setFromObject(s), size = box.getSize(new THREE.Vector3());
+    const k = 0.2 / Math.max(size.x, size.y, size.z); s.scale.setScalar(k);
+    s.position.set(palm.x, palm.y + 0.07 - box.min.y * k, palm.z);
+    if (el.synthetic) s.position.y += 0.08;
+    holder.add(s); stage.controls.target.copy(palm).add(new THREE.Vector3(0, 0.06, 0));
+  }
+}
+
+async function open(el) {
+  current = el; modal.classList.add('open');
+  const [cat, col] = CATS[el.cat];
+  const st = { m: 'қатты (металл)', s: 'қатты', c: 'қатты (кристалл)', p: 'қатты (ұнтақ)', g: 'газ', gc: 'газ (түсті)', l: 'сұйық', lm: 'сұйық металл', x: 'синтетикалық (белгісіз)' }[el.look.split(':')[0]];
+  document.getElementById('info').innerHTML = `
+    <div class="bigtile" style="background:${col}"><div>${el.z}</div><div class="s">${el.sym}</div><div style="font-size:12px">${el.mass}</div></div>
+    <span class="kicker">${cat}</span><h2 style="margin-top:4px">${el.name}</h2>
+    ${el.radioactive ? '<span class="pill w">☢ радиоактивті</span>' : ''}${el.group === 13 && el.row <= 7 ? '<span class="pill">13 (III)-топ</span>' : ''}${[1, 2].includes(el.group) && el.row <= 7 ? '<span class="pill b">' + el.group + '-топ (оқу мақсаты)</span>' : ''}
+    <div class="kv" style="clear:both">
+      <b>Реттік нөмірі</b><span>${el.z} (ядро заряды +${el.z}, ${el.z} электрон)</span>
+      <b>Салыстырмалы атомдық масса</b><span>${el.mass}</span>
+      <b>Период / топ</b><span>${el.period}-период, ${el.row >= 9 ? (el.row === 9 ? 'лантаноидтар' : 'актиноидтар') : el.group + '-топ'}</span>
+      <b>Агрегаттық күйі (25 °C)</b><span>${st}</span>
+      <b>Электрондық формула</b><span>${el.conf}</span>
+      <b>Энергетикалық деңгейлер</b><span class="shells">${el.shells.map((n) => `<span>${n}</span>`).join('')}</span>
+      <b>Протон / нейтрон (≈)</b><span>${el.z} / ${Math.max(0, Math.round(el.mass) - el.z)}</span>
+    </div>
+    ${FACTS[el.z] ? `<div class="note ok">${FACTS[el.z]}</div>` : ''}
+    ${el.z === 13 ? '<a class="btn" href="aluminium.html">Алюминий туралы толығырақ →</a> <a class="btn ghost" href="lab.html">Зертханаға →</a>' : ''}
+    <div class="note info" style="margin-top:14px"><b>🤖 Сыни ойлау:</b> ЖИ-ден «${el.name} элементінің электрондық формуласын жаз» деп сұра. Оның жауабын осы карточкамен салыстыр — сәйкес келе ме? Сәйкес келмесе, кімдікі дұрыс және неге?</div>`;
+  await ensureStage(); stage.resize(); build();
+}
+const qs = new URLSearchParams(location.search);
+if (qs.get('m')) { mode = qs.get('m'); document.querySelectorAll('#vmodes button').forEach((x) => x.classList.toggle('on', x.dataset.m === mode)); }
+if (qs.get('z')) open(ELEMENTS[+qs.get('z') - 1]); else if (location.hash === '#Al') open(ELEMENTS[12]);
+</script>
+</body>
+</html>

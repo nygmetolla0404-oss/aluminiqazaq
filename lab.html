@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D виртуал зертхана — №9 зертханалық тәжірибе</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+.labgrid{display:grid;grid-template-columns:300px 1fr 330px;gap:14px;align-items:start}
+@media(max-width:1200px){.labgrid{grid-template-columns:1fr}}
+#lab{height:min(76vh,720px)}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;z-index:4;pointer-events:none;flex-wrap:wrap}
+.hud>*{pointer-events:auto}
+.hover{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:rgba(10,16,30,.85);border:1px solid var(--line);padding:5px 12px;border-radius:10px;font-size:13.5px;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s}
+#cam{position:absolute;right:12px;bottom:12px;width:240px;border-radius:12px;overflow:hidden;border:2px solid var(--accent);z-index:4;display:none;background:#000}
+#cam video,#cam canvas{width:100%;display:block;transform:scaleX(-1)}
+#cam canvas{position:absolute;inset:0}
+#cam .st{position:absolute;left:6px;bottom:6px;font-size:11.5px;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:6px;transform:none}
+.exp{display:flex;flex-direction:column;gap:7px}
+.exp button{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 12px;cursor:pointer;font:14px var(--font)}
+.exp button.on{border-color:var(--accent);background:rgba(79,209,197,.12)}
+.exp button small{display:block;color:var(--muted);font-size:12px}
+.steplist{counter-reset:s;padding:0;margin:8px 0;list-style:none}
+.steplist li{counter-increment:s;padding:6px 0 6px 32px;position:relative;font-size:14px;color:var(--muted)}
+.steplist li:before{content:counter(s);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steplist li.now{color:var(--text)} .steplist li.now:before{background:var(--accent2);color:#0a1430}
+.steplist li.done{color:var(--good)} .steplist li.done:before{background:var(--good);color:#06220f;content:'✓'}
+.journal{max-height:min(76vh,720px);overflow-y:auto}
+.entry{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;font-size:14px}
+.entry.imp{border-color:var(--accent);background:rgba(79,209,197,.06);border-radius:0 10px 10px 0}
+.entry .eq{font-size:13px;white-space:pre-line;margin:6px 0 0}
+.entry .tb{font-size:11.5px;color:var(--muted)}
+.plan label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:var(--text);font-size:14px;cursor:pointer}
+.plan input[type=checkbox],.plan input[type=radio]{width:auto;margin-top:3px}
+.score{font-size:28px;font-weight:900;color:var(--accent)}
+.qa details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:rgba(255,255,255,.03)}
+.qa summary{cursor:pointer;font-weight:600}
+#labWrap{position:relative}
+#labWrap.full{position:fixed;inset:0;z-index:90;background:#000}
+#labWrap.full #lab{height:100vh;border-radius:0}
+#labWrap.full #howto{display:none}
+kbd{background:rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<main class="wrap" style="max-width:1560px">
+<section class="hero" style="padding-bottom:10px">
+  <span class="kicker">№9 зертханалық тәжірибе · оқу мақсаты 9.2.1.7</span>
+  <h1>Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі</h1>
+  <p class="lead">Алдымен тәжірибені <b>жоспарла</b>, содан кейін 3D зертханада <b>жүргіз</b>: VR-қолмен, камера арқылы өз қолыңмен немесе тышқанмен. Бақылауларың мен теңдеулер журналға автоматты жазылады.</p>
+</section>
+
+<section class="card plan" id="planCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">1-қадам. Тәжірибені жоспарла</h2><button class="btn ghost sm" id="skipPlan">Жоспарды жасыру ↓</button></div>
+  <div class="grid g3" style="margin-top:12px" id="planBody">
+    <div>
+      <h3>Гипотеза</h3>
+      <label><input type="radio" name="hyp" value="a">Al тек қышқылмен әрекеттеседі, сілтімен әрекеттеспейді.</label>
+      <label><input type="radio" name="hyp" value="b">Al қышқылмен де, сілтімен де әрекеттесіп, сутек бөледі (амфотерлі).</label>
+      <label><input type="radio" name="hyp" value="c">Al ешқандай ерітіндімен әрекеттеспейді, себебі оксид қабықшасы бар.</label>
+      <label><input type="radio" name="hyp" value="d">Al сілтімен әрекеттесіп, оттек бөледі.</label>
+      <p class="muted" style="font-size:13px">Гипотеза дұрыс болмауы мүмкін — тәжірибе оны тексереді!</p>
+    </div>
+    <div>
+      <h3>Реактивтер мен құрал-жабдық</h3>
+      <div id="eqList"></div>
+    </div>
+    <div>
+      <h3>Қауіпсіздік ережелері</h3>
+      <div id="safeList"></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn" id="checkPlan">Жоспарды тексеру</button><span class="score" id="planScore"></span></div>
+      <div id="planFb" class="muted" style="font-size:13.5px"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2-қадам. Тәжірибені жүргіз</h2>
+  <div class="labgrid">
+    <div class="card">
+      <h3>Тәжірибе таңда</h3>
+      <div class="exp" id="exps"></div>
+      <ol class="steplist" id="steps"></ol>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn blue sm" id="demoBtn">▶ Демо (қол өзі жасайды)</button><button class="btn ghost sm" id="resetBtn">↺ Пробиркаларды тазалау</button></div>
+    </div>
+    <div id="labWrap">
+      <div id="lab" class="canvas3d"><div class="loader"><div><div class="spin"></div>Зертхана жүктелуде…</div></div></div>
+      <div class="hud">
+        <div class="tabs" id="modes" style="margin:0"><button data-m="hand">🧤 VR-қол</button><button data-m="camera">📷 Камера (өз қолың)</button><button data-m="mouse" class="on">🖱️ Тышқан</button></div>
+        <div class="tabs" style="margin:0"><button id="snd">🔊 Дыбыс</button><button id="fullBtn">⛶ Толық экран</button></div>
+      </div>
+      <div class="hover" id="hover"></div>
+      <div id="cam"><video id="vid" playsinline muted></video><canvas id="camc"></canvas><span class="st" id="camSt">Камера қосылуда…</span></div>
+      <p class="muted" id="howto" style="font-size:13.5px;margin:8px 2px"></p>
+    </div>
+    <div class="card journal">
+      <h3>📓 Бақылау журналы</h3>
+      <div id="journal"><p class="muted">Әзірге жазба жоқ. Реактивті пробиркаға құйып көр.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="card qa">
+    <h2>3-қадам. Талдау сұрақтары (сыни ойлау)</h2>
+    <details><summary>1. Неліктен Al тұз қышқылымен бірден емес, біраз уақыттан кейін әрекеттесе бастады?</summary><p>Алюминий бетінде тығыз Al₂O₃ оксид қабықшасы бар. Алдымен қышқыл осы қабықшаны ерітеді (Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O), содан кейін ғана металл қышқылмен әрекеттеседі.</p></details>
+    <details><summary>2. Бөлінген газдың сутек екенін қалай дәлелдедің?</summary><p>Жанып тұрған шақпақты пробирка аузына әкелгенде «шыққыл» дыбыс естілді: 2H₂ + O₂ → 2H₂O. Оттек болса, шақпақ жарқырап жанар еді.</p></details>
+    <details><summary>3. Al(OH)₃ тұнбасы NaOH-тың артық мөлшерінде де, HCl-да да еріді. Бұл нені дәлелдейді?</summary><p>Al(OH)₃ — амфотерлі гидроксид: қышқылмен негіз ретінде, сілтімен қышқыл ретінде әрекеттеседі.</p></details>
+    <details><summary>4. Неге концентрлі HNO₃ алюминий цистерналарда тасымалданады?</summary><p>Концентрлі HNO₃ алюминийді пассивтейді — бетінде тығыз оксид қабықшасы түзіліп, ары қарай әрекеттесу тоқтайды.</p></details>
+    <details><summary>5. Неліктен алюминий кастрюльде сілтілі ерітінді немесе қышқыл тағамды ұзақ сақтауға болмайды?</summary><p>Оксид қабықшасы мен металдың өзі қышқылда да, сілтіде де ериді — ыдыс бүлінеді, тағамға Al³⁺ иондары өтеді.</p></details>
+    <details><summary>6. Na, Mg, Al-ды NaOH ерітіндісіне салса, қайсысы әрекеттеседі? Неге?</summary><p>Тек Al әрекеттеседі (амфотерлі). Na сілті ерітіндісіндегі сумен әрекеттеседі (NaOH-пен емес), Mg сілтімен әрекеттеспейді.</p></details>
+  </div>
+  <div class="card">
+    <h2>4-қадам. Қорытынды және ЖИ-мен тексеру</h2>
+    <label>Менің қорытындым (гипотеза расталды ма? дәлелдеріммен):</label>
+    <textarea id="concl" placeholder="Мысалы: Гипотеза ... расталды, себебі 1-пробиркада ..., 2-пробиркада ... Демек, алюминий ..."></textarea>
+    <div class="note info"><b>🤖 ЖИ-мен тексеру:</b> Қорытындыңды ЖИ-ге жібер де: <i>«Менің зертханалық қорытындымдағы ғылыми қателерді тап, бірақ дұрыс жауапты айтпа — тек сұрақ қой»</i> деп сұра. Содан кейін ЖИ-дің өз жауабында да қате болуы мүмкін екенін есте сақта — <a href="ai.html">«ЖИ қатесін тап»</a> бөліміне өт.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copyRep">📋 Есепті көшіру</button><button class="btn ghost" id="dlRep">⬇️ Есепті жүктеп алу (.txt)</button><a class="btn blue" href="ai.html">ЖИ бөліміне →</a></div>
+    <h3 style="margin-top:18px">Өзін-өзі бағалау</h3>
+    <div id="selfEval"></div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import { mountChrome, toast } from './js/common.js';
+import { createLab, REAGENTS, sfx } from './js/lab.js';
+mountChrome();
+if (/full=1/.test(location.search)) document.getElementById('labWrap').classList.add('full');
+
+// ---------- жоспар ----------
+const EQ = [['HCl ерітіндісі', 1], ['NaOH ерітіндісі', 1], ['Алюминий түйіршіктері', 1], ['Пробиркалар мен штатив', 1], ['Шақпақ (лучина) + спирт шамы', 1], ['AlCl₃ ерітіндісі (Al(OH)₃ алу үшін)', 1], ['Фенолфталеин', 0], ['Магнит', 0], ['Таразы', 0]];
+const SAFE = [['Қорғаныш көзілдірік пен қолғап киемін', 1], ['Қышқыл мен сілтіні аз мөлшерде (1–2 мл) аламын', 1], ['Газды иіскеп тексеремін', 0], ['Пробирканың аузын өзіме және көршіме бағыттамаймын', 1], ['Сутекті тексергенде жалынды пробирка аузына абайлап әкелемін', 1], ['Тамған сілтіні қолмен сүртемін', 0]];
+const mk = (arr, id) => (document.getElementById(id).innerHTML = arr.map(([t], i) => `<label><input type="checkbox" data-i="${i}">${t}</label>`).join(''));
+mk(EQ, 'eqList'); mk(SAFE, 'safeList');
+document.getElementById('checkPlan').onclick = () => {
+  let s = 0, total = 0, fb = [];
+  const hyp = document.querySelector('[name=hyp]:checked');
+  total += 2; if (hyp?.value === 'b') s += 2; else fb.push('Гипотеза: тәжірибеден кейін қайта қарап шық — Al амфотерлі ме?');
+  [[EQ, 'eqList'], [SAFE, 'safeList']].forEach(([arr, id]) => document.querySelectorAll(`#${id} input`).forEach((c) => { const ok = arr[c.dataset.i][1]; total++; if (c.checked === !!ok) s++; else fb.push(c.checked ? `Артық/қауіпті: «${arr[c.dataset.i][0]}»` : `Ұмытылды: «${arr[c.dataset.i][0]}»`); c.parentElement.style.color = c.checked === !!ok ? 'var(--good)' : 'var(--bad)'; }));
+  document.getElementById('planScore').textContent = `${s}/${total}`;
+  document.getElementById('planFb').innerHTML = fb.length ? fb.map((x) => '• ' + x).join('<br>') : '✅ Жоспар толық әрі қауіпсіз!';
+  window.__plan = { s, total };
+};
+document.getElementById('skipPlan').onclick = (e) => { const b = document.getElementById('planBody'); const h = b.style.display === 'none'; b.style.display = h ? '' : 'none'; e.target.textContent = h ? 'Жоспарды жасыру ↓' : 'Жоспарды ашу ↑'; };
+
+// ---------- тәжірибелер ----------
+const EXPS = [
+  { n: 'Al + HCl', s: 'Алюминий + тұз қышқылы', steps: [['HCl', 't1', '1-пробиркаға HCl құй'], ['Al', 't1', 'Оған Al түйіршігін сал'], [null, 4500, 'Бақыла: көпіршіктер, жылу'], ['splint', 't1', 'Жанған шақпақты пробирка аузына әкел']] },
+  { n: 'Al + NaOH', s: 'Алюминий + натрий гидроксиді', steps: [['NaOH', 't2', '2-пробиркаға NaOH құй'], ['Al', 't2', 'Al түйіршігін сал'], [null, 4000, 'Бақыла: газ бөлінуі'], ['splint', 't2', 'Шақпақпен сутекті тексер']] },
+  { n: 'Al(OH)₃ амфотерлігі', s: 'AlCl₃ + NaOH → тұнба → ериді', steps: [['AlCl3', 't3', '3-пробиркаға AlCl₃ құй'], ['NaOH', 't3', 'NaOH құй → ақ тұнба'], ['NaOH', 't3', 'Тағы NaOH (артық) → тұнба ериді'], ['AlCl3', 't4', '4-пробиркаға AlCl₃ құй'], ['NaOH', 't4', 'NaOH құй → ақ тұнба'], ['HCl', 't4', 'HCl құй → тұнба ериді']] },
+  { n: 'Al + CuCl₂', s: 'Металл белсенділігі (қосымша)', steps: [['CuCl2', 't1', '1-пробиркаға CuCl₂ құй'], ['Al', 't1', 'Al түйіршігін сал'], [null, 6000, 'Бақыла: мыс бөлінуі, түс өзгеруі']] },
+  { n: 'Al + HNO₃ (конц.)', s: 'Пассивтелу', steps: [['HNO3', 't2', '2-пробиркаға конц. HNO₃ құй'], ['Al', 't2', 'Al түйіршігін сал'], [null, 3000, 'Бақыла: өзгеріс бар ма?']] },
+  { n: 'Еркін тәжірибе', s: 'Өз жоспарың бойынша', steps: [] },
+];
+let cur = EXPS[0];
+const ex = document.getElementById('exps');
+EXPS.forEach((e, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${i + 1}. ${e.n}</b><small>${e.s}</small>`; b.onclick = () => pick(e, b); ex.append(b); if (!i) b.classList.add('on'); });
+function pick(e, b) { cur = e; ex.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); drawSteps(-1); stepI = 0; window.__lab && window.__lab.reset(); }
+function drawSteps(now, done = []) { document.getElementById('steps').innerHTML = cur.steps.length ? cur.steps.map((s, i) => `<li class="${i === now ? 'now' : i < now || done.includes(i) ? 'done' : ''}">${s[2]}</li>`).join('') : '<li class="now">Кез келген реактивті кез келген пробиркаға қос. Не болатынын алдымен болжа!</li>'; }
+drawSteps(-1);
+
+// ---------- журнал ----------
+const J = document.getElementById('journal'); const logs = [];
+const ui = {
+  onLog(e) { if (!logs.length) J.innerHTML = ''; logs.push(e); const d = document.createElement('div'); d.className = 'entry' + (e.important ? ' imp' : ''); d.innerHTML = `<div class="tb">${e.tube}-пробирка · ${new Date().toLocaleTimeString('kk-KZ')}</div>${e.text}${e.eq ? `<div class="eq">${e.eq}</div>` : ''}`; J.prepend(d); trackSteps(e); },
+  onHover(t) { const h = document.getElementById('hover'); h.style.opacity = t ? 1 : 0; if (t) h.textContent = '✋ ' + t; },
+  onAction(a) { progress(a); },
+  onModeChange(m) { setModeUI(m); },
+};
+// қадамдарды автоматты белгілеу
+let stepI = 0;
+function progress(a) {
+  if (!cur.steps.length) return;
+  const s = cur.steps[stepI]; if (!s) return;
+  if (s[0] === a.id && s[1] === 't' + a.tube) { stepI++; while (cur.steps[stepI] && cur.steps[stepI][0] === null) { const w = cur.steps[stepI][1]; stepI++; setTimeout(() => drawSteps(stepI), w); } drawSteps(stepI); }
+}
+function trackSteps(e) { if (e.key === 'pop') { const i = cur.steps.findIndex((s) => s[0] === 'splint' && s[1] === 't' + e.tube); if (i >= 0) { stepI = Math.max(stepI, i + 1); drawSteps(stepI); } } }
+
+// ---------- зертхана ----------
+const lab = await createLab(document.getElementById('lab'), ui);
+window.__lab = lab;
+const HOW = {
+  mouse: '🖱️ <b>Тышқан:</b> затты бас (немесе басып тұрып сүйре) → пробирканың үстіне апар → қайта бас (жібер). Бос жерді сүйресең — камера айналады, дөңгелек — жақындату.',
+  hand: '🧤 <b>VR-қол:</b> нитрил қолғапты 3D қол тышқанды ұстанады. Затты басқанда саусақтар оны ұстайды, пробирка үстінде жібергенде қол өзі құяды. «Демо» батырмасы — қол тәжірибені өзі көрсетеді.',
+  camera: '📷 <b>Камера:</b> қолыңды камераға көрсет. Қолды жылжыту — 3D қолды жылжытады; бас бармақ пен сұқ саусақты <b>қысу (шымшу)</b> — затты ұстау; пробирка үстінде <b>саусақтарды ашу</b> — құю.',
+};
+function setModeUI(m) { document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); document.getElementById('howto').innerHTML = HOW[m]; }
+setModeUI('mouse');
+document.querySelectorAll('#modes button').forEach((b) => b.onclick = async () => {
+  const m = b.dataset.m; lab.setMode(m); setModeUI(m);
+  if (m === 'camera') startCamera(); else stopCamera();
+});
+document.getElementById('resetBtn').onclick = () => { lab.reset(); stepI = 0; drawSteps(-1); toast('Пробиркалар тазаланды'); };
+document.getElementById('snd').onclick = (e) => { sfx.on = !sfx.on; e.target.textContent = sfx.on ? '🔊 Дыбыс' : '🔇 Дыбыссыз'; };
+document.getElementById('demoBtn').onclick = async () => {
+  if (!cur.steps.length) return toast('Еркін режимде демо жоқ — өзің жаса!');
+  lab.reset(); stepI = 0; setModeUI('hand'); stopCamera();
+  const seq = cur.steps.map(([g, t]) => (g ? { grab: g, to: t } : { wait: t }));
+  await lab.demo(seq, (i) => drawSteps(i));
+  drawSteps(cur.steps.length);
+};
+
+// ---------- камера (MediaPipe Hands) ----------
+let landmarker, stream, raf;
+async function startCamera() {
+  const box = document.getElementById('cam'), st = document.getElementById('camSt'); box.style.display = 'block';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+    const v = document.getElementById('vid'); v.srcObject = stream; await v.play();
+    if (!landmarker) {
+      st.textContent = 'Қол тану моделі жүктелуде…';
+      const { FilesetResolver, HandLandmarker } = await import('./vendor/mediapipe/vision_bundle.mjs');
+      const fs = await FilesetResolver.forVisionTasks('vendor/mediapipe/wasm');
+      landmarker = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: 'vendor/mediapipe/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+    }
+    st.textContent = 'Қолыңды көрсет ✋';
+    const c = document.getElementById('camc'), g = c.getContext('2d');
+    let pinched = false, last = -1;
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (v.currentTime === last) return; last = v.currentTime;
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      const r = landmarker.detectForVideo(v, performance.now()); g.clearRect(0, 0, c.width, c.height);
+      const lm = r.landmarks && r.landmarks[0];
+      if (!lm) { st.textContent = 'Қол көрінбейді'; return; }
+      g.fillStyle = '#4fd1c5'; lm.forEach((p) => { g.beginPath(); g.arc(p.x * c.width, p.y * c.height, 4, 0, 7); g.fill(); });
+      const size = Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
+      const pd = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / size;
+      if (!pinched && pd < 0.32) pinched = true; else if (pinched && pd > 0.5) pinched = false; // гистерезис
+      st.textContent = pinched ? '✊ Ұстап тұрсың' : '🖐 Ашық қол';
+      const x = 1 - lm[9].x, y = lm[9].y;
+      const curl = pinched ? [0.6, 0.7, 0.7, 0.7, 0.7] : [0.1, 0.1, 0.1, 0.1, 0.1];
+      lab.cameraInput({ x: Math.min(1, Math.max(0, (x - 0.15) / 0.7)), y: Math.min(1, Math.max(0, (y - 0.15) / 0.7)), pinch: pinched, curl });
+    };
+    loop();
+  } catch (e) {
+    st.textContent = 'Камера қолжетімсіз'; toast('Камераға рұқсат берілмеді немесе камера жоқ. Сайт https немесе localhost арқылы ашылуы керек.', 5000);
+    console.warn(e);
+  }
+}
+function stopCamera() { document.getElementById('cam').style.display = 'none'; cancelAnimationFrame(raf); stream && stream.getTracks().forEach((t) => t.stop()); stream = null; }
+
+// ---------- есеп ----------
+function report() {
+  const hyp = document.querySelector('[name=hyp]:checked');
+  return `№9 ЗЕРТХАНАЛЫҚ ТӘЖІРИБЕ: Алюминийдің қышқыл және сілті ерітінділерімен әрекеттесуі\nГипотеза: ${hyp ? hyp.parentElement.textContent.trim() : '—'}\nЖоспар бағасы: ${window.__plan ? window.__plan.s + '/' + window.__plan.total : '—'}\n\nБАҚЫЛАУЛАР:\n${logs.map((l) => `[${l.tube}-пробирка] ${l.text.replace(/<[^>]+>/g, '')}${l.eq ? '\n   ' + l.eq.replace(/\n/g, '\n   ') : ''}`).join('\n')}\n\nҚОРЫТЫНДЫ:\n${document.getElementById('concl').value || '—'}\n`;
+}
+document.getElementById('copyRep').onclick = async () => { await navigator.clipboard.writeText(report()); toast('Есеп көшірілді — ЖИ-ге қоюға болады'); };
+document.getElementById('dlRep').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([report()], { type: 'text/plain' })); a.download = 'Зертханалық_есеп_№9.txt'; a.click(); };
+const SE = ['Тәжірибені жоспарладым (гипотеза, реактивтер, қауіпсіздік)', 'Al + HCl тәжірибесін жүргізіп, сутекті дәлелдедім', 'Al + NaOH тәжірибесін жүргіздім', 'Al(OH)₃ амфотерлігін дәлелдедім', 'Теңдеулерді (иондық түрде де) жаздым', 'ЖИ жауабын тексеріп, қатесін таптым'];
+document.getElementById('fullBtn').onclick = () => { const w = document.getElementById('labWrap'); const on = w.classList.toggle('full'); document.getElementById('fullBtn').textContent = on ? '✕ Шығу' : '⛶ Толық экран'; if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen(); };
+const qs = new URLSearchParams(location.search);
+if (qs.get('exp')) ex.querySelectorAll('button')[+qs.get('exp') - 1].click();
+if (qs.get('demo')) document.getElementById('demoBtn').click();
+document.getElementById('selfEval').innerHTML = SE.map((t) => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--text)"><input type="checkbox" style="width:auto">${t}</label>`).join('');
+</script>
+</body>
+</html>

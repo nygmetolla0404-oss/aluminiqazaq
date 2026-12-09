@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алюминий квесті — ойын</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.hud2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.hud2 .pill{font-size:15px;padding:6px 12px}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.levels span{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:700;color:var(--muted)}
+.levels span.now{background:var(--accent2);color:#0a1430}.levels span.ok{background:rgba(94,224,138,.2);color:var(--good)}
+.stage{min-height:420px}
+.mt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;max-width:900px}
+.mt div{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,1.4vw,17px);cursor:pointer;background:rgba(122,162,255,.14);transition:transform .1s}
+.mt div:hover{transform:scale(1.12)}.mt div.e{visibility:hidden}
+.mt div.y{background:var(--good);color:#06220f}.mt div.n{background:var(--bad);color:#fff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.opts button{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:600 16px var(--font);cursor:pointer;text-align:left}
+.opts button:hover{border-color:var(--accent)}.opts button.y{background:rgba(94,224,138,.25);border-color:var(--good)}.opts button.n{background:rgba(255,107,107,.25);border-color:var(--bad)}
+.eqline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-family:"SF Mono",Menlo,monospace;margin:14px 0}
+.eqline input{width:58px;text-align:center;font-size:20px;padding:6px}
+.big{font-size:64px;text-align:center}
+.timer{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 14px}.timer i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
+.lb td,.lb th{padding:6px 10px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}.popin{animation:pop .3s ease-out}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero" style="padding-bottom:8px">
+  <span class="kicker">Ойын · 5 деңгей · ұпай жина</span>
+  <h1>🎮 «Алюминий квесті»</h1>
+  <p class="lead">Тап → Таңда → Есепте → Жаз → ЖИ-ге жауап бер. Әр деңгейде ұпай мен жұлдыз жина!</p>
+</section>
+<div class="card">
+  <div class="levels" id="levels"></div>
+  <div class="hud2"><span class="pill">⭐ Ұпай: <b id="score">0</b></span><span class="pill b">❤️ Өмір: <b id="lives">5</b></span><span class="pill w" id="lvlName"></span></div>
+  <div class="timer"><i id="tbar" style="width:100%"></i></div>
+  <div class="stage" id="stage"></div>
+</div>
+</main>
+<script type="module">
+import { mountChrome, toast } from './js/common.js';
+import { ELEMENTS } from './js/data/elements.js';
+mountChrome();
+const $ = (id) => document.getElementById(id);
+const LV = ['🔎 Тап', '✅ Таңда', '🧮 Есепте', '✍️ Жаз', '🤖 Жауап бер'];
+let lvl = -1, score = 0, lives = 5, timer, tLeft, stars = [];
+const S = $('stage');
+function drawLevels() { $('levels').innerHTML = LV.map((l, i) => `<span class="${i === lvl ? 'now' : i < lvl ? 'ok' : ''}">${i + 1}. ${l}</span>`).join(''); $('lvlName').textContent = lvl >= 0 && lvl < 5 ? LV[lvl] : 'Бастау'; }
+function addScore(n) { score += n; $('score').textContent = score; }
+function lose() { lives--; $('lives').textContent = lives; if (lives <= 0) { end(true); return true; } return false; }
+function startTimer(sec, onEnd) { clearInterval(timer); tLeft = sec; $('tbar').style.width = '100%'; timer = setInterval(() => { tLeft--; $('tbar').style.width = (tLeft / sec * 100) + '%'; if (tLeft <= 0) { clearInterval(timer); onEnd(); } }, 1000); }
+const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+const ding = (ok) => { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = ok ? 880 : 200; o.type = ok ? 'sine' : 'square'; g.gain.setValueAtTime(0.1, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.25); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.25); } catch (e) {} };
+
+function intro() {
+  drawLevels();
+  S.innerHTML = `<div class="popin" style="text-align:center;padding:30px"><div class="big">⚗️</div><h2>Дайынсың ба, жас химик?</h2><p class="muted">Ойынды аяқтағанда атыңды жазып, рекордтар кестесіне түс!</p>
+  <input id="pname" placeholder="Атың" style="max-width:280px;margin:10px auto;display:block"><button class="btn" id="go">▶ Бастау</button><div id="lbBox" style="margin-top:24px"></div></div>`;
+  $('go').onclick = () => { window.__name = $('pname').value.trim() || 'Оқушы'; next(); };
+  showLB($('lbBox'));
+}
+function next() { lvl++; drawLevels(); [lvl1, lvl2, lvl3, lvl4, lvl5, end][lvl](); }
+function levelDone(gained, max) {
+  clearInterval(timer); const st = gained >= max * 0.85 ? 3 : gained >= max * 0.5 ? 2 : gained > 0 ? 1 : 0; stars.push(st);
+  S.innerHTML = `<div class="popin" style="text-align:center;padding:30px"><div class="big">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div><h2>${LV[lvl]} деңгейі аяқталды!</h2><p>Осы деңгейде: <b>${gained}</b> / ${max} ұпай</p><button class="btn" id="nx">Келесі деңгей →</button></div>`;
+  $('nx').onclick = next;
+}
+
+// 1. ТАП — периодтық кестеден табу
+function lvl1() {
+  const tasks = [
+    { q: 'Алюминийді тап!', ok: ['Al'] },
+    { q: '13 (III)-топтың барлық элементтерін тап (кестеде көрінетіндерін).', ok: ['B', 'Al', 'Ga'] },
+    { q: 'Оқу мақсатындағы 1 (I)-топ металдарын тап.', ok: ['Li', 'Na', 'K'] },
+    { q: 'Амфотерлі гидроксид түзетін металдарды тап (кестеде 3 бар).', ok: ['Be', 'Al', 'Zn'] },
+  ];
+  let ti = 0, gained = 0; const max = tasks.length * 30;
+  const els = ELEMENTS.filter((e) => e.row <= 4);
+  function draw() {
+    const T = tasks[ti]; let found = [];
+    S.innerHTML = `<h2 class="popin">${T.q}</h2><p class="muted">Табылды: <b id="fc">0</b> / ${T.ok.length}</p><div class="mt" id="mt"></div>`;
+    for (let r = 1; r <= 4; r++) for (let c = 1; c <= 18; c++) {
+      const e = els.find((x) => x.row === r && x.col === c); const d = document.createElement('div');
+      if (!e) { d.className = 'e'; $('mt').append(d); continue; }
+      d.textContent = e.sym; d.title = e.name;
+      d.onclick = () => {
+        if (d.classList.contains('y')) return;
+        if (T.ok.includes(e.sym)) { d.classList.add('y'); found.push(e.sym); ding(1); addScore(Math.round(30 / T.ok.length)); gained += Math.round(30 / T.ok.length); $('fc').textContent = found.length; if (found.length === T.ok.length) { ti++; setTimeout(() => (ti < tasks.length ? draw() : levelDone(gained, max)), 600); } }
+        else { d.classList.add('n'); ding(0); setTimeout(() => d.classList.remove('n'), 500); if (lose()) return; }
+      };
+      $('mt').append(d);
+    }
+  }
+  startTimer(120, () => levelDone(gained, max)); draw();
+}
+
+// 2. ТАҢДА — тест
+function lvl2() {
+  const Q = shuffle([
+    { q: 'Алюминий қай затпен әрекеттеседі және сутек бөледі?', o: ['Тек HCl', 'Тек NaOH', 'HCl-мен де, NaOH-пен де', 'Тек сумен'], a: 2 },
+    { q: 'Al бөлме температурасында сумен неге әрекеттеспейді?', o: ['Белсенділігі төмен', 'Бетінде Al₂O₃ қабықшасы бар', 'Су — бейтарап зат', 'Al суда ериді'], a: 1 },
+    { q: 'AlCl₃ ерітіндісіне NaOH тамызғанда не байқалады?', o: ['Көк тұнба', 'Газ бөлінеді', 'Ақ іркілдек тұнба', 'Өзгеріс жоқ'], a: 2 },
+    { q: 'Al-ды қандай қышқыл пассивтейді?', o: ['Сұйылтылған HCl', 'Концентрлі HNO₃', 'Сұйылтылған H₂SO₄', 'Сірке қышқылы'], a: 1 },
+    { q: 'Бөлінген газ сутек екенін қалай дәлелдейміз?', o: ['Әктас суы лайланады', 'Шақпақ «шыққыл» дыбыс береді', 'Жанып тұрған шақпақ жарқырайды', 'Иісі арқылы'], a: 1 },
+    { q: 'Қазақстанда алюминий қай қалада электролизбен алынады?', o: ['Өскемен', 'Павлодар', 'Атырау', 'Шымкент'], a: 1 },
+    { q: 'Na, Mg, Al ішінде металдық қасиеті ең күшті?', o: ['Na', 'Mg', 'Al', 'Бәрі бірдей'], a: 0 },
+    { q: 'Al-дың электрондық формуласы?', o: ['1s²2s²2p⁶3s²3p¹', '1s²2s²2p⁶3s¹', '1s²2s²2p⁶3s²', '1s²2s²2p⁶3s²3p³'], a: 0 },
+  ]).slice(0, 6);
+  let qi = 0, gained = 0; const max = Q.length * 20;
+  function draw() {
+    const q = Q[qi];
+    S.innerHTML = `<p class="muted">Сұрақ ${qi + 1}/${Q.length}</p><h2 class="popin">${q.q}</h2><div class="opts">${q.o.map((o, i) => `<button data-i="${i}">${'ABCD'[i]}) ${o}</button>`).join('')}</div>`;
+    S.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      S.querySelectorAll('.opts button').forEach((x) => (x.disabled = true));
+      const ok = +b.dataset.i === q.a; b.classList.add(ok ? 'y' : 'n'); S.querySelectorAll('.opts button')[q.a].classList.add('y'); ding(ok);
+      if (ok) { addScore(20); gained += 20; } else if (lose()) return;
+      setTimeout(() => (++qi < Q.length ? draw() : levelDone(gained, max)), 900);
+    }));
+  }
+  startTimer(150, () => levelDone(gained, max)); draw();
+}
+
+// 3. ЕСЕПТЕ
+function lvl3() {
+  const P = [
+    { q: '5,4 г алюминий тұз қышқылында толық ерігенде қанша литр сутек (қ.ж.) бөлінеді?', a: 6.72, u: 'л', h: 'n(Al) = 5,4/27; n(H₂) = n(Al)·3/2; V = n·22,4' },
+    { q: '2,7 г алюминий NaOH ерітіндісімен әрекеттескенде қанша моль сутек бөлінеді?', a: 0.15, u: 'моль', h: '2Al → 3H₂' },
+    { q: 'Al₂O₃-тегі алюминийдің массалық үлесі (%)? (Ar: Al=27, O=16)', a: 52.94, u: '%', tol: 0.3, h: 'ω = 2·27 / 102 · 100%' },
+    { q: '13,35 г AlCl₃-тан қанша грамм Al(OH)₃ тұнбасы түзіледі? (M(AlCl₃)=133,5; M(Al(OH)₃)=78)', a: 7.8, u: 'г', h: 'n(AlCl₃) = n(Al(OH)₃)' },
+  ];
+  let pi = 0, gained = 0, tries = 0; const max = P.length * 30;
+  function draw() {
+    const p = P[pi]; tries = 0;
+    S.innerHTML = `<p class="muted">Есеп ${pi + 1}/${P.length}</p><h2 class="popin">${p.q}</h2><div style="display:flex;gap:10px;align-items:center;max-width:420px"><input id="ans" placeholder="Жауабың" inputmode="decimal"><b>${p.u}</b><button class="btn" id="ck">Тексеру</button></div><p><button class="btn sm ghost" id="hint">💡 Кеңес (−10)</button></p><div id="fb"></div>`;
+    $('hint').onclick = () => { $('fb').innerHTML = `<div class="note">${p.h}</div>`; addScore(-10); gained -= 10; };
+    const check = () => {
+      const v = parseFloat($('ans').value.replace(',', '.'));
+      if (Math.abs(v - p.a) <= (p.tol || 0.02 * p.a)) { ding(1); addScore(30); gained += 30; $('fb').innerHTML = `<div class="note ok">✅ Дұрыс! ${p.a} ${p.u}</div>`; setTimeout(() => (++pi < P.length ? draw() : levelDone(Math.max(0, gained), max)), 1000); }
+      else { ding(0); tries++; $('fb').innerHTML = `<div class="note">❌ Қате. ${tries >= 2 ? 'Дұрыс жауап: ' + p.a + ' ' + p.u : 'Тағы бір рет тексеріп көр.'}</div>`; if (lose()) return; if (tries >= 2) setTimeout(() => (++pi < P.length ? draw() : levelDone(Math.max(0, gained), max)), 1600); }
+    };
+    $('ck').onclick = check; $('ans').onkeydown = (e) => e.key === 'Enter' && check();
+  }
+  startTimer(300, () => levelDone(Math.max(0, gained), max)); draw();
+}
+
+// 4. ЖАЗ — теңдеуді теңестір
+function lvl4() {
+  const E = [
+    { p: [['Al', 2], ['HCl', 6], '→', ['AlCl₃', 2], ['H₂', 3]] },
+    { p: [['Al', 4], ['O₂', 3], '→', ['Al₂O₃', 2]] },
+    { p: [['Al', 2], ['NaOH', 2], ['H₂O', 6], '→', ['Na[Al(OH)₄]', 2], ['H₂', 3]] },
+    { p: [['AlCl₃', 1], ['NaOH', 3], '→', ['Al(OH)₃', 1], ['NaCl', 3]] },
+    { p: [['Al(OH)₃', 1], ['HCl', 3], '→', ['AlCl₃', 1], ['H₂O', 3]] },
+  ];
+  let ei = 0, gained = 0; const max = E.length * 25;
+  function draw() {
+    const e = E[ei]; let first = true;
+    S.innerHTML = `<p class="muted">Теңдеу ${ei + 1}/${E.length} — коэффициенттерді жаз (1 болса да жаз)</p><div class="eqline popin" id="eq"></div><button class="btn" id="ck">Тексеру</button><div id="fb" style="margin-top:10px"></div>`;
+    e.p.forEach((t) => { if (t === '→') { $('eq').insertAdjacentHTML('beforeend', '<span>→</span>'); first = true; return; } $('eq').insertAdjacentHTML('beforeend', `${first ? '' : '<span>+</span>'}<input data-a="${t[1]}"><span>${t[0]}</span>`); first = false; });
+    $('ck').onclick = () => {
+      let ok = true; S.querySelectorAll('#eq input').forEach((i) => { const g = +i.value === +i.dataset.a; i.style.borderColor = g ? 'var(--good)' : 'var(--bad)'; ok = ok && g; });
+      ding(ok);
+      if (ok) { addScore(25); gained += 25; $('fb').innerHTML = '<div class="note ok">✅ Теңестірілді!</div>'; setTimeout(() => (++ei < E.length ? draw() : levelDone(gained, max)), 900); }
+      else { $('fb').innerHTML = '<div class="note">❌ Атомдарды сана: сол және оң жақта әр элемент саны тең бе?</div>'; lose(); }
+    };
+  }
+  startTimer(240, () => levelDone(gained, max)); draw();
+}
+
+// 5. ЖИ-ГЕ ЖАУАП БЕР — тұжырымды бағала
+function lvl5() {
+  const A = shuffle([
+    { s: 'ЖИ: «Алюминий амфотерлі металл, сондықтан ол HCl-мен де, NaOH-пен де әрекеттеседі.»', t: true, w: 'Дұрыс — 3D зертханада екі пробиркада да H₂ бөлінді.' },
+    { s: 'ЖИ: «Al + NaOH реакциясында оттек бөлінеді.»', t: false, w: 'Сутек (H₂) бөлінеді — шақпақ «шыққыл» дыбыс береді.' },
+    { s: 'ЖИ: «Al(OH)₃ тек қышқылда ериді, сілтіде ерімейді.»', t: false, w: 'Al(OH)₃ амфотерлі: артық NaOH-та Na[Al(OH)₄] түзіп ериді.' },
+    { s: 'ЖИ: «Алюминий ыдыстың ауада тот баспауы оксид қабықшасына байланысты.»', t: true, w: 'Дұрыс — тығыз Al₂O₃ қабықшасы металды қорғайды.' },
+    { s: 'ЖИ: «Алюминий жер қыртысында ең көп таралған элемент.»', t: false, w: 'Ең көп таралған элемент — оттек, одан кейін кремний. Al — ең көп таралған МЕТАЛЛ.' },
+    { s: 'ЖИ: «Na, Mg, Al қатарында металдық қасиет кемиді.»', t: true, w: 'Дұрыс — период бойымен солдан оңға металдық қасиет әлсірейді.' },
+  ]);
+  let ai = 0, gained = 0; const max = A.length * 20;
+  function draw() {
+    const a = A[ai];
+    S.innerHTML = `<p class="muted">Тұжырым ${ai + 1}/${A.length}</p><div class="card popin" style="font-size:19px">🤖 ${a.s}</div><div class="opts"><button data-v="1">✅ ЖИ дұрыс айтты</button><button data-v="0">❌ ЖИ қателесті</button></div><div id="fb" style="margin-top:12px"></div>`;
+    S.querySelectorAll('.opts button').forEach((b) => (b.onclick = () => {
+      S.querySelectorAll('.opts button').forEach((x) => (x.disabled = true));
+      const ok = (b.dataset.v === '1') === a.t; b.classList.add(ok ? 'y' : 'n'); ding(ok);
+      $('fb').innerHTML = `<div class="note ${ok ? 'ok' : ''}">${ok ? '✅' : '❌'} ${a.w}</div>`;
+      if (ok) { addScore(20); gained += 20; } else if (lose()) return;
+      setTimeout(() => (++ai < A.length ? draw() : levelDone(gained, max)), 1700);
+    }));
+  }
+  startTimer(150, () => levelDone(gained, max)); draw();
+}
+
+function end(dead) {
+  clearInterval(timer); lvl = 5; drawLevels();
+  const st = stars.reduce((a, b) => a + b, 0);
+  const lb = JSON.parse(localStorage.getItem('alumlab_lb') || '[]'); lb.push({ n: window.__name || 'Оқушы', s: score, st, d: new Date().toLocaleDateString('kk-KZ') }); lb.sort((a, b) => b.s - a.s); localStorage.setItem('alumlab_lb', JSON.stringify(lb.slice(0, 10)));
+  const title = dead ? 'Өмірің таусылды 😅' : score >= 420 ? 'Алюминий шебері! 🏆' : score >= 280 ? 'Жақсы химик! 🥈' : 'Жас зерттеуші 🥉';
+  S.innerHTML = `<div class="popin" style="text-align:center;padding:24px"><div class="big">${dead ? '💥' : '🏆'}</div><h2>${title}</h2><p style="font-size:20px">Ұпай: <b>${score}</b> · Жұлдыз: <b>${st}</b> ⭐</p>
+  <div class="note info" style="text-align:left;max-width:640px;margin:14px auto"><b>Рефлексия:</b> Қай деңгей қиын болды? ЖИ тұжырымдарын тексергенде қандай дәлел қолдандың? Енді ЖИ-ге қандай сұрақ қояр едің?</div>
+  <button class="btn" onclick="location.reload()">↺ Қайта ойнау</button><div id="lbBox" style="margin-top:20px"></div></div>`;
+  showLB($('lbBox'));
+}
+function showLB(el) {
+  const lb = JSON.parse(localStorage.getItem('alumlab_lb') || '[]'); if (!lb.length) return;
+  el.innerHTML = `<h3>🏅 Рекордтар (осы компьютерде)</h3><table class="t lb" style="max-width:520px;margin:0 auto"><tr><th>#</th><th>Аты</th><th>Ұпай</th><th>⭐</th></tr>${lb.map((r, i) => `<tr><td>${i + 1}</td><td>${r.n.replace(/</g, '')}</td><td>${r.s}</td><td>${r.st}</td></tr>`).join('')}</table>`;
+}
+intro();
+</script>
+</body>
+</html>
